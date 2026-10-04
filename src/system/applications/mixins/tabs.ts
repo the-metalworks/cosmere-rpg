@@ -2,6 +2,10 @@ import { AnyObject, ConstructorOf } from '@system/types/utils';
 
 // TEMP
 import { ComponentHandlebarsApplication } from '../component-system/mixin';
+import { SYSTEM_ID } from '@src/system/constants';
+import { SETTINGS } from '@src/system/settings';
+import { limitedVisibilitySettings } from '../ownershipVisibilityMenu';
+import { CosmereActor } from '@src/system/documents';
 
 // Constants
 const PRIMARY_TAB_GROUP = 'primary';
@@ -113,6 +117,8 @@ export function TabsApplicationMixin<
         public async _prepareContext(
             options: Partial<foundry.applications.api.ApplicationV2.RenderOptions>,
         ) {
+            const context = await super._prepareContext(options);
+
             // Get tabs list
             const tabsList = this.tabs;
 
@@ -140,16 +146,32 @@ export function TabsApplicationMixin<
                 }
             });
 
+            // Im uncertain about this implementation.
+            const actor = context.document as CosmereActor;
+
+            const visibility = game.settings.get(
+                SYSTEM_ID,
+                SETTINGS.LIMITED_VISIBILITY,
+            ) as limitedVisibilitySettings;
+
+            const limitedVisbility =
+                actor.type === 'character'
+                    ? visibility.character
+                    : visibility.adversary;
+
             // Construct tabs
             const tabs = tabsData
                 .map((tab) => {
                     const active = this.tabGroups[tab.group] === tab.id;
                     const cssClass = active ? 'active' : '';
 
+                    const key = `${tab.id}Tab` as keyof typeof limitedVisbility;
+
                     return {
                         ...tab,
                         active,
                         cssClass,
+                        tabVisible: limitedVisbility[key] ?? true,
                     };
                 })
                 .filter((tab) => tab.enabled !== false);
@@ -166,7 +188,7 @@ export function TabsApplicationMixin<
             );
 
             return {
-                ...(await super._prepareContext(options)),
+                ...context,
 
                 tabs,
                 tabsMap,
