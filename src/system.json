@@ -4,9 +4,9 @@
     "description": "A community-developed system for playing the Cosmere Roleplaying Game, by Dragonsteel Entertainment and Brotherwise Games.",
     "version": "3.2.0",
     "compatibility": {
-        "minimum": "13.346",
-        "verified": "13.351",
-        "maximum": "13"
+        "minimum": "14",
+        "verified": "14",
+        "maximum": "14"
     },
     "authors": [
         {

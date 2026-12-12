@@ -13,8 +13,8 @@ async function globalSetup(config: FullConfig) {
     // Navigate to FoundryVTT and join as Gamemaster
     await page.goto('http://localhost:30000');
     console.log('Joining as Gamemaster...');
-    await page.selectOption('select[name="userid"]', { label: 'Gamemaster' });
-    await page.click('button[name="join"]');
+    await page.locator('#join-username').selectOption({ label: 'Gamemaster' });
+    await page.getByRole('button', { name: 'Join Game Session' }).click();
 
     await page.waitForFunction(
         () => typeof game !== 'undefined' && game.ready === true,
