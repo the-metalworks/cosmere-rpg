@@ -108,8 +108,8 @@ export const DYNAMIC_SECTIONS: Record<string, DynamicItemListSectionGenerator> =
                                     },
                                 },
                                 { parent },
-                            ) as Promise<CosmereItem>,
-                    } as ItemListSection;
+                            ),
+                    };
                 }),
                 ...powersWithChildren.map((power) => ({
                     id: power.system.id,
@@ -211,7 +211,7 @@ export const DYNAMIC_SECTIONS: Record<string, DynamicItemListSectionGenerator> =
                     new: (parent: CosmereActor) =>
                         CosmereItem.create(
                             {
-                                type: ItemType.Action,
+                                type: ItemType.Talent,
                                 name: game.i18n.localize(
                                     'COSMERE.Item.Type.Talent.New',
                                 ),
@@ -220,7 +220,7 @@ export const DYNAMIC_SECTIONS: Record<string, DynamicItemListSectionGenerator> =
                                 },
                             },
                             { parent },
-                        ) as Promise<CosmereItem>,
+                        ),
                 },
             ];
         },
@@ -260,7 +260,7 @@ export class ActorTalentsListComponent extends ActorItemListComponent {
 
         // Ensure all items have an expand state record
         talentItems.forEach((item) => {
-            if (!(item.id! in this.itemState)) {
+            if (!((item.id!) in this.itemState)) {
                 this.itemState[item.id!] = {
                     expanded: false,
                 };
@@ -407,7 +407,7 @@ export class ActorTalentsListComponent extends ActorItemListComponent {
         if (this.application.isEditable) {
             // Create context menu
             AppContextMenu.create({
-                parent: this as AppContextMenu.Parent,
+                parent: this,
                 items: (element) => {
                     // Get item id
                     const itemId = $(element)
