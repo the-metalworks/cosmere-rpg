@@ -29,7 +29,7 @@
         "@eslint/js": "^10.0.1",
         "@ethaks/fvtt-quench": "^0.10.0",
         "@foundryvtt/foundryvtt-cli": "^3.0.5",
-        "@league-of-foundry-developers/foundry-vtt-types": "^13.346.0-beta.20250908011144",
+        "@league-of-foundry-developers/foundry-vtt-types": "npm:@league-of-foundry-developers/foundry-vtt-types@14.370.0-beta.20261211044445",
         "@playwright/test": "^1.61.1",
         "@rollup/plugin-commonjs": "^29.0.3",
         "@rollup/plugin-json": "^6.1.0",
