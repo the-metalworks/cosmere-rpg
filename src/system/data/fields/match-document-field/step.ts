@@ -97,8 +97,8 @@ export namespace MatchDocumentStepDataModel {
 }
 
 export class MatchDocumentStepField<
-    const Options extends
-        MatchDocumentStepField.Options = MatchDocumentStepField.DefaultOptions,
+    const Options extends MatchDocumentStepField.Options =
+        MatchDocumentStepField.DefaultOptions,
 > extends foundry.data.fields.ObjectField<
     Options,
     MatchDocumentStepField.AssignmentType,
@@ -109,6 +109,7 @@ export class MatchDocumentStepField<
     protected override _cleanType(
         value: MatchDocumentStepField.AssignmentType,
         options?: foundry.data.fields.DataField.CleanOptions,
+        _state: foundry.data.fields.DataField.UpdateState = {},
     ) {
         // Clear prefixes
         if (value) {
@@ -180,7 +181,9 @@ export class MatchDocumentStepField<
     }
 
     public override getInitialValue(data?: unknown) {
-        return MatchDocumentStepDataModel.schema.getInitialValue(data);
+        return MatchDocumentStepDataModel.schema.getInitialValue(
+            data,
+        ) as MatchDocumentStepDataModel;
     }
 
     public override initialize(

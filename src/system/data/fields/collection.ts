@@ -5,8 +5,8 @@ import {
 } from '../types';
 import { AnyObject, AnyMutableObject } from '@system/types/utils';
 
-export interface CollectionFieldOptions<T = AnyObject>
-    extends foundry.data.fields.DataField.Options<AnyObject> {
+export interface CollectionFieldOptions<T = AnyObject> extends foundry.data
+    .fields.DataField.Options<AnyObject> {
     /**
      * The field to draw the item key from.
      * Alternatively, you can use a function to generate the key.
@@ -31,6 +31,7 @@ export type CollectionFieldSchema<
  * while still having the convenience of a collection.
  */
 export class RecordCollection<T> implements Collection<T> {
+    declare ' __fvtt_types_internal_value': T;
     /**
      * NOTE: Must use `any` here as we need the RecordCollection
      * to be backing record object itself. This ensures its stored
@@ -127,7 +128,7 @@ export class RecordCollection<T> implements Collection<T> {
     }
 
     public map<M>(
-        transformer: (entity: T, index: number, collection: Collection<T>) => M,
+        transformer: (entity: T, index: number, collection: this) => M,
     ): M[] {
         return Object.entries(this).map(([key, value], index) =>
             transformer(
@@ -143,7 +144,7 @@ export class RecordCollection<T> implements Collection<T> {
             accumulator: A,
             value: T,
             index: number,
-            collection: Collection<T>,
+            collection: this,
         ) => A,
         initialValue: A,
     ): A {
@@ -160,13 +161,21 @@ export class RecordCollection<T> implements Collection<T> {
     }
 
     public some(
-        condition: (
-            value: T,
-            index: number,
-            collection: Collection<T>,
-        ) => boolean,
+        condition: (value: T, index: number, collection: this) => boolean,
     ): boolean {
         return Object.entries(this).some(([key, value], index) =>
+            condition(
+                'id' in value ? value : { ...value, _id: key },
+                index,
+                this,
+            ),
+        );
+    }
+
+    public every(
+        condition: (value: T, index: number, collection: this) => boolean,
+    ): boolean {
+        return Object.entries(this).every(([key, value], index) =>
             condition(
                 'id' in value ? value : { ...value, _id: key },
                 index,
@@ -211,6 +220,13 @@ export class RecordCollection<T> implements Collection<T> {
     }
 
     public forEach(
+        callbackfn: (value: T, index: number) => void,
+        thisArg?: any,
+    ): void {
+        Array.from(this.values()).forEach(callbackfn, thisArg);
+    }
+
+    public forEachEntry(
         callbackfn: (value: T, key: string, map: this) => void,
         thisArg?: any,
     ): void {
@@ -247,10 +263,11 @@ export class CollectionField<
     TElementFieldPersisted = InferPersistedType<ElementField>,
     TAssignment = Record<string, TElementFieldAssignment> | null | undefined,
     TInitialized extends
-        CollectionFieldInitializedType<TElementFieldInitialized> = CollectionFieldInitializedType<TElementFieldInitialized>,
+        CollectionFieldInitializedType<TElementFieldInitialized> =
+        CollectionFieldInitializedType<TElementFieldInitialized>,
     TPersisted extends AnyObject = Record<string, TElementFieldPersisted>,
-    TOptions extends
-        CollectionFieldOptions<TElementFieldAssignment> = CollectionFieldOptions<TElementFieldAssignment>,
+    TOptions extends CollectionFieldOptions<TElementFieldAssignment> =
+        CollectionFieldOptions<TElementFieldAssignment>,
 > extends foundry.data.fields.ObjectField<
     TOptions,
     TAssignment,
@@ -266,12 +283,20 @@ export class CollectionField<
         super(options, context);
     }
 
-    protected override _cleanType(value: TInitialized, options?: object) {
+    protected override _cleanType(
+        value: TInitialized,
+        options?: object,
+        _state: foundry.data.fields.DataField.UpdateState = {},
+    ) {
+        const source =
+            _state.source && typeof _state.source === 'object'
+                ? (_state.source as Record<string, unknown>)
+                : undefined;
         Array.from(Object.entries(value)).forEach(([key, v]) => {
-            const cleaned = this.model.clean(
-                v,
-                options,
-            ) as TElementFieldAssignment;
+            const cleaned = this.model.clean(v, options, {
+                ..._state,
+                source: source?.[key],
+            }) as TElementFieldAssignment;
 
             if (key.startsWith('-=')) {
                 (value as Record<string, TElementFieldAssignment | null>)[key] =
@@ -334,7 +359,7 @@ export class CollectionField<
                 v,
                 options,
             ) as foundry.data.validation.DataModelValidationFailure | null;
-            if (error) {
+            if (error?.unresolved) {
                 errors[id] = error;
             }
         });
@@ -378,30 +403,17 @@ export class CollectionField<
         return result;
     }
 
-    public override _addTypes(
-        source?: Record<string, AnyObject>,
-        changes?: Record<string, AnyMutableObject>,
-    ) {
-        if (!source || !changes) return super._addTypes(source, changes);
-
-        Object.entries(changes).forEach(([k, v]) => {
-            // @ts-expect-error foundry-vtt-types seem to be wrong here, _addTypes aren't used in a protected way within Foundry itself
-            this.model._addTypes(source[k], v);
-        });
-    }
-
     public _updateDiff(
-        source: AnyMutableObject,
         key: string,
         value: Record<string, AnyMutableObject>,
-        difference: AnyMutableObject,
-        options?: foundry.abstract.DataModel.UpdateOptions,
+        options: foundry.abstract.DataModel.UpdateOptions,
+        // This type hint is wrong: this has a bunch of other stuff as well, but there are absolutely no good types for what this ACTUALLY is.
+        state: { source: AnyMutableObject; diff: AnyMutableObject },
     ) {
-        const current = source[key] as Record<string, AnyMutableObject>;
-        if (!current)
-            return super._updateDiff(source, key, value, difference, options);
+        const current = state.source[key] as Record<string, AnyMutableObject>;
+        if (!current) return super._updateDiff(key, value, options, state);
 
-        const schemaDiff: AnyMutableObject = (difference[key] = {});
+        const schemaDiff: AnyMutableObject = (state.diff[key] = {});
         Object.entries(value).forEach(([k, v]) => {
             let name = k;
             const specialKey = foundry.utils.isDeletionKey(k);
@@ -424,7 +436,11 @@ export class CollectionField<
                 return;
             }
 
-            this.model._updateDiff(current, name, v, schemaDiff, options);
+            this.model._updateDiff(name, v, options, {
+                ...state,
+                source: current,
+                diff: schemaDiff,
+            });
         });
     }
 
@@ -462,7 +478,7 @@ export class CollectionField<
         const result = Array.from(value.entries()).reduce(
             (acc, [id, v]) => ({
                 ...acc,
-                [id]: this.model.toObject(v) as unknown,
+                [id]: this.model.toObject(v),
             }),
             {},
         );
@@ -493,8 +509,7 @@ export class CollectionField<
         if (!item || typeof item !== 'object') return undefined;
 
         const keyField = this.options.key as
-            | keyof TElementFieldAssignment
-            | undefined;
+            keyof TElementFieldAssignment | undefined;
 
         const val = keyField
             ? item[keyField]

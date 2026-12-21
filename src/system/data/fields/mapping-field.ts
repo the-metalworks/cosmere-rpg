@@ -2,9 +2,10 @@ import { AnyObject } from '@system/types/utils';
 import { InferAssignmentType, InferInitializedType } from '../types';
 
 export class MappingField<
-    const ElementField extends foundry.data.fields.DataField.Any,
-    const TOptions extends
-        MappingField.Options<AnyObject> = MappingField.DefaultOptions,
+    const ElementField extends
+        foundry.data.fields.DataField<foundry.data.fields.DataField.Any>,
+    const TOptions extends MappingField.Options<AnyObject> =
+        MappingField.DefaultOptions,
 > extends foundry.data.fields.ObjectField<
     TOptions,
     MappingField.AssignmentType<ElementField, TOptions> | null | undefined,
@@ -20,14 +21,20 @@ export class MappingField<
     protected _cleanType(
         value: MappingField.InitializedType<ElementField, TOptions>,
         options?: object,
+        _state: foundry.data.fields.DataField.UpdateState = {},
     ) {
         if (!value) return value;
 
+        const source =
+            _state.source && typeof _state.source === 'object'
+                ? (_state.source as Record<string, unknown>)
+                : undefined;
+
         Object.entries(value).forEach(([key, v]) => {
-            value[key] = this.model.clean(
-                v,
-                options,
-            ) as InferInitializedType<ElementField>;
+            value[key] = this.model.clean(v, options, {
+                ..._state,
+                source: source?.[key],
+            }) as InferInitializedType<ElementField>;
         });
 
         return value;
@@ -71,7 +78,7 @@ export class MappingField<
                 v,
                 options,
             ) as foundry.data.validation.DataModelValidationFailure | null;
-            if (error) errors[key] = error;
+            if (error?.unresolved) errors[key] = error;
         });
         return errors;
     }

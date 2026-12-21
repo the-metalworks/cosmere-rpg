@@ -43,11 +43,12 @@ export class ActivationConsumptionField<
             null | undefined
         >,
         options?: foundry.data.fields.DataField.CleanOptions,
+        _state: foundry.data.fields.DataField.UpdateState = {},
     ) {
         const type: Noneable<ItemConsumeType> = value.type ?? NONE;
         const Model = ActivationConsumptionField.getModelForType(type);
 
-        const cleaned = Model.cleanData(value, options) as Exclude<
+        const cleaned = Model.cleanData(value, options, _state) as Exclude<
             ActivationConsumptionField.AssignmentType,
             null | undefined
         >;
@@ -78,16 +79,6 @@ export class ActivationConsumptionField<
             : ({} as AnyObject);
     }
 
-    protected override _addTypes(
-        source?: AnyMutableObject & ActivationConsumptionField.InitializedType,
-        changes?: AnyMutableObject &
-            DeepPartial<ActivationConsumptionField.InitializedType>,
-    ) {
-        if (!source || !changes) return super._addTypes(source, changes);
-
-        changes.type ??= source.type;
-    }
-
     public _updateDiff<
         TKey extends string,
         TSource extends AnyMutableObject &
@@ -95,23 +86,23 @@ export class ActivationConsumptionField<
         TDifference extends AnyMutableObject &
             Record<TKey, ActivationConsumptionField.InitializedType>,
     >(
-        source: TSource,
         key: TKey,
         value: Partial<ActivationConsumptionField.InitializedType>,
-        difference: TDifference,
-        options?: foundry.abstract.DataModel.UpdateOptions,
+        options: foundry.abstract.DataModel.UpdateOptions,
+        // This type hint is wrong: this has a bunch of other stuff as well, but there are absolutely no good types for what this ACTUALLY is.
+        state: { source: TSource; diff: TDifference },
     ) {
-        const fieldSource = source[key];
+        const fieldSource = state.source[key];
         const type =
             ('type' in value ? value.type : undefined) ?? fieldSource.type;
 
         const Model = ActivationConsumptionField.getModelForType(type);
         const schema = Model.schema;
 
-        schema._updateDiff(source, key, value, difference, options);
+        schema._updateDiff(key, value, options, state);
 
-        difference[key] ??= {} as (typeof difference)[TKey];
-        difference[key].type = type;
+        state.diff[key] ??= {} as (typeof state.diff)[TKey];
+        state.diff[key].type = type;
     }
 
     public override getInitialValue(data?: unknown) {
@@ -119,7 +110,9 @@ export class ActivationConsumptionField<
             (foundry.utils.getProperty(this._cast(data), 'type') as
                 ItemConsumeType | undefined) ?? NONE;
         const Model = ActivationConsumptionField.getModelForType(type);
-        return Model.schema.getInitialValue(data);
+        return Model.schema.getInitialValue(
+            data,
+        ) as ActivationConsumptionDataModel;
     }
 
     public override initialize(

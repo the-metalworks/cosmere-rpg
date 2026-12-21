@@ -36,14 +36,16 @@ export class HandlerField<
     protected override _cleanType(
         value: HandlerBaseInitializedType,
         options?: foundry.data.fields.DataField.CleanOptions,
+        _state: foundry.data.fields.DataField.UpdateState = {},
     ) {
         // Get type
         const type = 'type' in value ? value.type : 'none';
 
         // Clean value
         return (HandlerField.getModelForType(type)?.cleanData(
-            value as unknown as AnyMutableObject,
+            value,
             options,
+            _state,
         ) ?? value) as unknown as HandlerBaseInitializedType;
     }
 
@@ -75,15 +77,6 @@ export class HandlerField<
         ) as HandlerBaseAssignmentType;
     }
 
-    protected override _addTypes(
-        source?: AnyMutableObject & HandlerBaseInitializedType,
-        changes?: AnyMutableObject & DeepPartial<HandlerBaseInitializedType>,
-    ) {
-        if (!source || !changes) return super._addTypes(source, changes);
-
-        changes.type ??= source.type;
-    }
-
     public _updateDiff<
         TKey extends string,
         TSource extends AnyMutableObject &
@@ -91,13 +84,13 @@ export class HandlerField<
         TDifference extends AnyMutableObject &
             Record<TKey, HandlerBaseInitializedType>,
     >(
-        source: TSource,
         key: TKey,
         value: Partial<HandlerBaseInitializedType>,
-        difference: TDifference,
-        options?: foundry.abstract.DataModel.UpdateOptions,
+        options: foundry.abstract.DataModel.UpdateOptions,
+        // This type hint is wrong: this has a bunch of other stuff as well, but there are absolutely no good types for what this ACTUALLY is.
+        state: { source: TSource; diff: TDifference },
     ) {
-        const fieldSource = source[key];
+        const fieldSource = state.source[key];
         const type =
             ('type' in value ? value.type : undefined) ?? fieldSource.type;
 
@@ -105,11 +98,11 @@ export class HandlerField<
         const schema = HandlerField.getModelForType(type).schema;
 
         // Update diff for schema fields
-        schema._updateDiff(source, key, value, difference, options);
+        schema._updateDiff(key, value, options, state);
 
         // Ensure type is always included in the diff
-        difference[key] ??= {} as (typeof difference)[TKey];
-        difference[key].type = type;
+        state.diff[key] ??= {} as (typeof state.diff)[TKey];
+        state.diff[key].type = type;
     }
 
     public override getInitialValue(data: { type?: string }) {
@@ -117,7 +110,7 @@ export class HandlerField<
         const cls = HandlerField.getModelForType(data.type ?? 'none');
 
         // Get initial value
-        return cls.schema.getInitialValue(data);
+        return cls.schema.getInitialValue(data) as HandlerBaseInitializedType;
     }
 
     public override initialize(

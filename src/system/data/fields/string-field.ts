@@ -4,11 +4,12 @@ export class StringField<
     protected override _cleanType(
         value: foundry.data.fields.StringField.InitializedType<Options>,
         options?: foundry.data.fields.DataField.CleanOptions,
+        _state: foundry.data.fields.DataField.UpdateState = {},
     ): foundry.data.fields.StringField.InitializedType<Options> {
-        value = super._cleanType(value, options);
+        value = super._cleanType(value, options, _state);
 
         try {
-            const validationResult = this._validateType(value, options);
+            const validationResult = this._validateType(value);
             if (
                 validationResult === false ||
                 typeof validationResult === 'object'
@@ -27,8 +28,8 @@ export class StringField<
 }
 
 export namespace StringField {
-    export interface Options<Type = string>
-        extends foundry.data.fields.StringField.Options<Type> {
+    export interface Options<Type = string> extends foundry.data.fields
+        .StringField.Options<Type> {
         /**
          * Whether to allow the field to fallback to its initial value (or blank if no initial value is defined) when it fails validation.
          */
