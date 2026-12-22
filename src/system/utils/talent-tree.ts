@@ -276,7 +276,7 @@ export function characterMeetsPrerequisiteRule(
                 (req) => actor.system.skills[req.key].rank >= req.value,
             );
         case TalentTree.Node.Prerequisite.Type.Level:
-            return actor.system.level >= prereq.level;
+            return actor.system.advancement.level >= prereq.level;
         case TalentTree.Node.Prerequisite.Type.Ancestry:
             return Array.from(prereq.ancestries).some(
                 (ref) => actor.ancestry?.system.id === ref.id,
