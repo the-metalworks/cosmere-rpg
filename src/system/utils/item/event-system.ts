@@ -37,7 +37,8 @@ export function constructHandlerClass<
     ),
 ) {
     return class Handler extends foundry.abstract.DataModel<
-        HandlerBaseSchema & TSchema
+        HandlerBaseSchema & TSchema,
+        foundry.abstract.DataModel.Any
     > {
         public static get TYPE() {
             return type;
