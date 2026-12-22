@@ -40,7 +40,7 @@ type ExpertiseData =
 
 export class Expertise extends foundry.abstract.DataModel<
     ExpertiseDataSchema,
-    foundry.abstract.Document.Any
+    foundry.abstract.DataModel.Any
 > {
     static defineSchema() {
         return SCHEMA();
@@ -85,8 +85,7 @@ export class Expertise extends foundry.abstract.DataModel<
         Object.defineProperty(this, 'label', {
             get: () => {
                 // If the expertise is custom, use the label from the config
-                if (this.isCustom)
-                    return (this._source).label ?? this.id;
+                if (this.isCustom) return this._source.label ?? this.id;
 
                 // Get the registry key
                 const registryKey =
@@ -102,7 +101,7 @@ export class Expertise extends foundry.abstract.DataModel<
             set: (value: string | null) => {
                 // If the expertise is custom, use the label from the config
                 if (this.isCustom) {
-                    (this._source).label = value;
+                    this._source.label = value;
                 }
             },
             configurable: true,
@@ -151,7 +150,7 @@ export class ExpertiseDataField extends foundry.data.fields.SchemaField<
 
     public override initialize(
         value: ExpertiseData,
-        model: foundry.abstract.Document.Any,
+        model: foundry.abstract.DataModel.Any,
         options?: object,
     ) {
         return new Expertise(foundry.utils.deepClone(value), {

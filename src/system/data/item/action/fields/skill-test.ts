@@ -153,7 +153,7 @@ export class SkillTestField extends foundry.data.fields.SchemaField<
 
     initialize(
         value: SkillTestDataModel.InitializedData,
-        model: foundry.abstract.Document.Any,
+        model: foundry.abstract.DataModel.Any,
         options?: object,
     ) {
         return new SkillTestDataModel(value, {

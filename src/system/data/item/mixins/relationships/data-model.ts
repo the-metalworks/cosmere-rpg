@@ -41,7 +41,7 @@ export type ItemRelationshipData =
 
 export class ItemRelationship extends foundry.abstract.DataModel<
     ItemRelationshipDataSchema,
-    Item
+    foundry.abstract.DataModel.Any
 > {
     static defineSchema() {
         return SCHEMA();
