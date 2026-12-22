@@ -2,6 +2,10 @@ import { SYSTEM_ID } from './constants';
 import { Resource, Theme, UnitSystem } from './types/cosmere';
 import { setTheme } from './utils/templates';
 import { ResourceConfig } from './types/config';
+import {
+    defaultSheetVisibility,
+    OwnershipVisibilityMenu,
+} from './applications/ownership-visibility-menu';
 
 /**
  * Index of identifiers for system settings.
@@ -25,49 +29,87 @@ export const SETTINGS = {
     TOKEN_DEFAULT_BAR_2_VAL: 'defaultTokenBar2Value',
     SYSTEM_THEME: 'systemTheme',
     MEASUREMENT_UNIT_SYSTEM: 'measurementUnitSystem',
+    OWNERSHIP_VISIBILITY_MENU: 'ownershipVisibilityMenu',
+    LIMITED_VISIBILITY: 'limitedVisibility',
 } as const;
 
-type SystemSettingsConfig = {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.INTERNAL_FIRST_CREATION}`]: boolean;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.INTERNAL_LATEST_VERSION}`]: string;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.DIALOG_ROLL_SKIP_DEFAULT}`]: boolean;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.DIALOG_DAMAGE_MODIFIER_SKIP_DEFAULT}`]: boolean;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.CHAT_ENABLE_OVERLAY_BUTTONS}`]: boolean;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.CHAT_ENABLE_APPLY_BUTTONS}`]: boolean;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.CHAT_ALWAYS_SHOW_BUTTONS}`]: boolean;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.APPLY_BUTTONS_TO}`]: string;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.SHEET_EXPAND_DESCRIPTION_DEFAULT}`]: boolean;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.SHEET_EXPAND_SECTIONS_DEFAULT}`]: boolean;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.SHEET_SKILL_INCDEC_TOGGLE}`]: boolean;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.AUTOMATION_TOKEN_FLAGS_BARS}`]: boolean;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.AUTOMATION_TOKEN_FLAGS_SIGHT}`]: boolean;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.AUTOMATION_TOKEN_FLAGS_SIZE}`]: boolean;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.TOKEN_DEFAULT_BAR_1_VAL}`]:
-        | `resources.${Resource}`
-        | 'none';
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.TOKEN_DEFAULT_BAR_2_VAL}`]:
-        | `resources.${Resource}`
-        | 'none';
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.SYSTEM_THEME}`]: Theme;
-} & {
-    [key in `${typeof SYSTEM_ID}.${typeof SETTINGS.MEASUREMENT_UNIT_SYSTEM}`]: UnitSystem;
-};
+type SystemSettingsConfig = Record<
+    `${typeof SYSTEM_ID}.${typeof SETTINGS.INTERNAL_FIRST_CREATION}`,
+    boolean
+> &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.INTERNAL_LATEST_VERSION}`,
+        string
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.DIALOG_ROLL_SKIP_DEFAULT}`,
+        boolean
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.DIALOG_DAMAGE_MODIFIER_SKIP_DEFAULT}`,
+        boolean
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.CHAT_ENABLE_OVERLAY_BUTTONS}`,
+        boolean
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.CHAT_ENABLE_APPLY_BUTTONS}`,
+        boolean
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.CHAT_ALWAYS_SHOW_BUTTONS}`,
+        boolean
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.APPLY_BUTTONS_TO}`,
+        string | number
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.SHEET_EXPAND_DESCRIPTION_DEFAULT}`,
+        boolean
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.SHEET_EXPAND_SECTIONS_DEFAULT}`,
+        boolean
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.SHEET_SKILL_INCDEC_TOGGLE}`,
+        boolean
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.AUTOMATION_TOKEN_FLAGS_BARS}`,
+        boolean
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.AUTOMATION_TOKEN_FLAGS_SIGHT}`,
+        boolean
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.AUTOMATION_TOKEN_FLAGS_SIZE}`,
+        boolean
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.TOKEN_DEFAULT_BAR_1_VAL}`,
+        `resources.${Resource}` | 'none'
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.TOKEN_DEFAULT_BAR_2_VAL}`,
+        `resources.${Resource}` | 'none'
+    > &
+    Record<`${typeof SYSTEM_ID}.${typeof SETTINGS.SYSTEM_THEME}`, Theme> &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.MEASUREMENT_UNIT_SYSTEM}`,
+        UnitSystem
+    > & 
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.OWNERSHIP_VISIBILITY_MENU}`,
+        OwnershipVisibilityMenu
+    > & 
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.LIMITED_VISIBILITY}`,
+        object
+    >;
 
 type SystemSettingKey = (typeof SETTINGS)[keyof typeof SETTINGS];
 
@@ -200,12 +242,7 @@ export function registerSystemSettings() {
         hint: game.i18n.localize(`SETTINGS.${SETTINGS.APPLY_BUTTONS_TO}.hint`),
         scope: 'client',
         config: true,
-        // TODO: Resolve typing issue
-        // NOTE: Use any as workaround for foundry-vtt-types issues
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment
-        type: Number as any,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment
-        default: TargetingOptions.SelectedOnly as number as any,
+        default: TargetingOptions.SelectedOnly,
         requiresReload: true,
         choices: {
             [TargetingOptions.SelectedOnly]: game.i18n.localize(
@@ -320,6 +357,29 @@ export function registerDeferredSettings() {
                 `SETTINGS.${SETTINGS.MEASUREMENT_UNIT_SYSTEM}.choices.Metric`,
             ),
         },
+    });
+
+    // OWNERSHIP VISIBILITY SETTINGS
+    game.settings.registerMenu(SYSTEM_ID, SETTINGS.OWNERSHIP_VISIBILITY_MENU, {
+        name: game.i18n.localize(
+            `SETTINGS.${SETTINGS.OWNERSHIP_VISIBILITY_MENU}.setting.name`,
+        ),
+        label: game.i18n.localize(
+            `SETTINGS.${SETTINGS.OWNERSHIP_VISIBILITY_MENU}.setting.label`,
+        ),
+        hint: game.i18n.localize(
+            `SETTINGS.${SETTINGS.OWNERSHIP_VISIBILITY_MENU}.setting.hint`,
+        ),
+        icon: 'fa-solid fa-gears',
+        type: OwnershipVisibilityMenu,
+        restricted: true,
+    });
+
+    game.settings.register(SYSTEM_ID, SETTINGS.LIMITED_VISIBILITY, {
+        scope: 'world',
+        config: false,
+        requiresReload: true,
+        default: defaultSheetVisibility,
     });
 }
 
