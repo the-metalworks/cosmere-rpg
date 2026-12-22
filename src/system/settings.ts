@@ -2,6 +2,10 @@ import { SYSTEM_ID } from './constants';
 import { Resource, Theme, UnitSystem } from './types/cosmere';
 import { setTheme } from './utils/templates';
 import { ResourceConfig } from './types/config';
+import {
+    defaultSheetVisibility,
+    OwnershipVisibilityMenu,
+} from './applications/ownership-visibility-menu';
 
 /**
  * Index of identifiers for system settings.
@@ -25,6 +29,8 @@ export const SETTINGS = {
     TOKEN_DEFAULT_BAR_2_VAL: 'defaultTokenBar2Value',
     SYSTEM_THEME: 'systemTheme',
     MEASUREMENT_UNIT_SYSTEM: 'measurementUnitSystem',
+    OWNERSHIP_VISIBILITY_MENU: 'ownershipVisibilityMenu',
+    LIMITED_VISIBILITY: 'limitedVisibility',
 } as const;
 
 type SystemSettingsConfig = Record<
@@ -95,7 +101,12 @@ type SystemSettingsConfig = Record<
     Record<
         `${typeof SYSTEM_ID}.${typeof SETTINGS.MEASUREMENT_UNIT_SYSTEM}`,
         UnitSystem
-    >;
+    > &
+    Record<
+        `${typeof SYSTEM_ID}.${typeof SETTINGS.OWNERSHIP_VISIBILITY_MENU}`,
+        OwnershipVisibilityMenu
+    > &
+    Record<`${typeof SYSTEM_ID}.${typeof SETTINGS.LIMITED_VISIBILITY}`, object>;
 
 type SystemSettingKey = (typeof SETTINGS)[keyof typeof SETTINGS];
 
@@ -343,6 +354,29 @@ export function registerDeferredSettings() {
                 `SETTINGS.${SETTINGS.MEASUREMENT_UNIT_SYSTEM}.choices.Metric`,
             ),
         },
+    });
+
+    // OWNERSHIP VISIBILITY SETTINGS
+    game.settings.registerMenu(SYSTEM_ID, SETTINGS.OWNERSHIP_VISIBILITY_MENU, {
+        name: game.i18n.localize(
+            `SETTINGS.${SETTINGS.OWNERSHIP_VISIBILITY_MENU}.setting.name`,
+        ),
+        label: game.i18n.localize(
+            `SETTINGS.${SETTINGS.OWNERSHIP_VISIBILITY_MENU}.setting.label`,
+        ),
+        hint: game.i18n.localize(
+            `SETTINGS.${SETTINGS.OWNERSHIP_VISIBILITY_MENU}.setting.hint`,
+        ),
+        icon: 'fa-solid fa-gears',
+        type: OwnershipVisibilityMenu,
+        restricted: true,
+    });
+
+    game.settings.register(SYSTEM_ID, SETTINGS.LIMITED_VISIBILITY, {
+        scope: 'world',
+        config: false,
+        requiresReload: true,
+        default: defaultSheetVisibility,
     });
 }
 

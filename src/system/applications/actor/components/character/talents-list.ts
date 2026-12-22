@@ -34,8 +34,7 @@ import {
     ItemListSectionData,
 } from '../item-list';
 
-export interface ActorTalentsListComponentRenderContext
-    extends BaseActorSheetRenderContext {
+export interface ActorTalentsListComponentRenderContext extends BaseActorSheetRenderContext {
     talentsSearch?: {
         text: string;
         sort: SortMode;
@@ -113,6 +112,7 @@ export const DYNAMIC_SECTIONS: Record<string, DynamicItemListSectionGenerator> =
                 }),
                 ...powersWithChildren.map((power) => ({
                     id: power.system.id,
+                    sourceItem: power,
                     sortOrder: 150,
                     label: power.name,
                     itemTypeLabel: `${power.name} ${game.i18n?.localize('COSMERE.Item.Type.Talent.label')}`,
@@ -154,6 +154,7 @@ export const DYNAMIC_SECTIONS: Record<string, DynamicItemListSectionGenerator> =
 
             return paths.map((path) => ({
                 id: path.system.id,
+                sourceItem: path,
                 sortOrder: 200,
                 label: game.i18n.format(
                     'COSMERE.Actor.Sheet.Talents.BaseSectionName',
@@ -190,6 +191,7 @@ export const DYNAMIC_SECTIONS: Record<string, DynamicItemListSectionGenerator> =
             return [
                 {
                     id: ancestry.system.id,
+                    sourceItem: ancestry,
                     sortOrder: 300,
                     label: game.i18n.format(
                         'COSMERE.Actor.Sheet.Talents.BaseSectionName',
@@ -208,7 +210,7 @@ export const DYNAMIC_SECTIONS: Record<string, DynamicItemListSectionGenerator> =
                     new: (parent: CosmereActor) =>
                         CosmereItem.create(
                             {
-                                type: ItemType.Action,
+                                type: ItemType.Talent,
                                 name: game.i18n.localize(
                                     'COSMERE.Item.Type.Talent.New',
                                 ),
@@ -257,7 +259,7 @@ export class ActorTalentsListComponent extends ActorItemListComponent {
 
         // Ensure all items have an expand state record
         talentItems.forEach((item) => {
-            if (!((item.id!) in this.itemState)) {
+            if (!(item.id! in this.itemState)) {
                 this.itemState[item.id!] = {
                     expanded: false,
                 };

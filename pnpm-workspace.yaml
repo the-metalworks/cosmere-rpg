@@ -1,8 +1,6 @@
 allowBuilds:
   '@parcel/watcher': true
   classic-level: true
-minimumReleaseAgeExclude:
-  - '@the-metalworks/docker-world-seed@1.0.4'
 overrides:
   "@league-of-foundry-developers/foundry-vtt-types>pixi.js": "^7.4.2"
   "@league-of-foundry-developers/foundry-vtt-types>@pixi/basis": "^7.4.2"
