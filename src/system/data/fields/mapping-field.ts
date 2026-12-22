@@ -2,8 +2,7 @@ import { AnyObject } from '@system/types/utils';
 import { InferAssignmentType, InferInitializedType } from '../types';
 
 export class MappingField<
-    const ElementField extends
-        foundry.data.fields.DataField<foundry.data.fields.DataField.Any>,
+    const ElementField extends foundry.data.fields.DataField.Any,
     const TOptions extends MappingField.Options<AnyObject> =
         MappingField.DefaultOptions,
 > extends foundry.data.fields.ObjectField<
@@ -118,8 +117,7 @@ export namespace MappingField {
     export type DefaultOptions = foundry.data.fields.DataField.DefaultOptions;
 
     export type AssignmentType<
-        ElementField extends
-            foundry.data.fields.DataField<foundry.data.fields.DataField.Any>,
+        ElementField extends foundry.data.fields.DataField.Any,
         TOptions extends MappingField.Options<AnyObject>,
     > = foundry.data.fields.DataField.DerivedAssignmentType<
         Record<string, InferAssignmentType<ElementField>>,
@@ -127,8 +125,7 @@ export namespace MappingField {
     >;
 
     export type InitializedType<
-        ElementField extends
-            foundry.data.fields.DataField<foundry.data.fields.DataField.Any>,
+        ElementField extends foundry.data.fields.DataField.Any,
         TOptions extends MappingField.Options<AnyObject>,
     > = foundry.data.fields.DataField.DerivedInitializedType<
         Record<string, InferInitializedType<ElementField>>,
