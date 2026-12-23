@@ -1,3 +1,18 @@
+### Patch 3.2.1
+<sup>2026-12-23</sup>
+
+Quick hotfix for the latest system version to fix the Apply Damage buttons on chat cards.
+
+#### 🛠️ Full Changelog
+
+🐛 **Bug Fixes**
+
+* Fixed "Apply Damage" button setting storing data incorrectly, leading to "Apply Damage" buttons not working
+
+<br>
+
+----
+
 ### Patch 3.1.2
 <sup>2026-10-09</sup>
 
