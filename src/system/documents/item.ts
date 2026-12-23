@@ -836,26 +836,23 @@ export class CosmereItem<
         if (options.temporaryModifiers) parts.push(options.temporaryModifiers);
 
         // Perform the roll
-        const roll = await d20Roll(
-            foundry.utils.mergeObject(options, {
-                data,
-                chatMessage: false,
-                title: `${this.name} (${
-                    skillId
-                        ? game.i18n.localize(
-                              CONFIG.COSMERE.skills[skillId].label,
-                          )
-                        : `${game.i18n.localize('GENERIC.Custom')} ${game.i18n.localize('GENERIC.Skill')}`
-                })`,
-                defaultAttribute: data.skill.attribute ?? undefined,
-                parts: parts,
-                plotDie: options.plotDie ?? this.system.skillTest.plotDie,
-                opportunity:
-                    options.opportunity ?? this.system.skillTest.opportunity,
-                complication:
-                    options.complication ?? this.system.skillTest.complication,
-            }) as D20RollConfigration,
-        );
+        const roll = await d20Roll({
+            ...options,
+            data,
+            chatMessage: false,
+            title: `${this.name} (${
+                skillId
+                    ? game.i18n.localize(CONFIG.COSMERE.skills[skillId].label)
+                    : `${game.i18n.localize('GENERIC.Custom')} ${game.i18n.localize('GENERIC.Skill')}`
+            })`,
+            defaultAttribute: data.skill.attribute ?? undefined,
+            parts: parts,
+            plotDie: options.plotDie ?? this.system.skillTest.plotDie,
+            opportunity:
+                options.opportunity ?? this.system.skillTest.opportunity,
+            complication:
+                options.complication ?? this.system.skillTest.complication,
+        } as D20RollConfigration);
 
         if (roll && options.chatMessage !== false) {
             // Get the speaker
@@ -919,18 +916,17 @@ export class CosmereItem<
 
         const formula = options.overrideFormula ?? this.system.damage.formula;
         // Perform the roll
-        const roll = await damageRoll(
-            foundry.utils.mergeObject(options, {
-                formula:
-                    rollData.mod !== undefined
-                        ? `${formula} + ${rollData.mod}`
-                        : formula,
-                damageType: this.system.damage.type,
-                mod: rollData.mod,
-                data: rollData,
-                source: this.name,
-            }) as DamageRollConfiguration,
-        );
+        const roll = await damageRoll({
+            ...options,
+            formula:
+                rollData.mod !== undefined
+                    ? `${formula} + ${rollData.mod}`
+                    : formula,
+            damageType: this.system.damage.type,
+            mod: rollData.mod,
+            data: rollData,
+            source: this.name,
+        } as DamageRollConfiguration);
 
         // Gather the formula options for graze rolls
         const unmoddedRoll = roll.clone();
@@ -976,13 +972,12 @@ export class CosmereItem<
 
         const usesBaseDamage = grazeFormula.includes('@damage');
 
-        const grazeRoll = await damageRoll(
-            foundry.utils.mergeObject(options, {
-                formula: grazeFormula,
-                damageType: this.system.damage.type,
-                data: rollData,
-            }) as DamageRollConfiguration,
-        );
+        const grazeRoll = await damageRoll({
+            ...options,
+            formula: grazeFormula,
+            damageType: this.system.damage.type,
+            data: rollData,
+        } as DamageRollConfiguration);
 
         // update with results from the basic roll if needed and store for display
         if (usesBaseDamage) grazeRoll.replaceDieResults(roll.dice);
