@@ -683,13 +683,13 @@ export class CosmereItem<
         return strike;
     }
 
-    public get nestedEffects(): ActiveEffect.Implementation[] {
+    public get nestedEffects(): ActiveEffect.Stored[] {
         return this.items
             .map((item) => [...item.effects, ...item.nestedEffects])
             .flat();
     }
 
-    public get allEffects(): ActiveEffect.Implementation[] {
+    public get allEffects(): ActiveEffect.Stored[] {
         return [...this.effects.contents, ...this.nestedEffects];
     }
 
@@ -699,12 +699,12 @@ export class CosmereItem<
         if (!this.sheet)
             return super._onClickDocumentLink(
                 event,
-            ) as Promise<foundry.applications.api.ApplicationV2.Any>;
+            ) as Promise<foundry.applications.api.DocumentSheetV2.Any>;
 
         const target = event.currentTarget as HTMLElement;
         await this.sheet.render({ force: true, tab: target.dataset.tab });
         return this
-            .sheet as unknown as foundry.applications.api.ApplicationV2.Any;
+            .sheet as unknown as foundry.applications.api.DocumentSheetV2.Any;
     }
 
     protected override _buildEmbedHTML(
@@ -745,7 +745,7 @@ export class CosmereItem<
     protected _preUpdate(
         changed: Item.UpdateData,
         options: Item.Database.PreUpdateOptions,
-        user: User.Implementation,
+        user: User.Stored,
     ): Promise<boolean | void> {
         if (
             this.isWeapon() &&
@@ -797,11 +797,10 @@ export class CosmereItem<
             return null;
 
         // Get the actor to roll for (either assigned through option, the parent of this item, or the first controlled actor)
-        const actor =
-            options.actor ??
+        const actor = (options.actor ??
             this.actor ??
             (game.canvas?.tokens?.controlled?.[0]?.actor as
-                CosmereActor | undefined);
+                CosmereActor | undefined)) as Actor.Stored;
 
         // Ensure an actor was found
         if (!actor) {
@@ -882,11 +881,10 @@ export class CosmereItem<
         if (!this.hasDamage() || !this.system.damage.formula) return null;
 
         // Get the actor to roll for (either assigned through option, the parent of this item, or the first controlled actor)
-        const actor =
-            options.actor ??
+        const actor = (options.actor ??
             this.actor ??
             (game.canvas?.tokens?.controlled?.[0]?.actor as
-                CosmereActor | undefined);
+                CosmereActor | undefined)) as Actor.Stored;
 
         // Ensure an actor was found
         if (!actor) {
@@ -1017,11 +1015,10 @@ export class CosmereItem<
         if (!this.hasDamage() || !this.system.damage.formula) return null;
 
         // Get the actor to roll for (either assigned through option, the parent of this item, or the first controlled actor)
-        const actor =
-            options.actor ??
+        const actor = (options.actor ??
             this.actor ??
             (game.canvas?.tokens?.controlled?.[0]?.actor as
-                CosmereActor | undefined);
+                CosmereActor | undefined)) as Actor.Stored;
 
         // Ensure an actor was found
         if (!actor) {
@@ -1254,8 +1251,8 @@ export class CosmereItem<
         options.actor ??=
             this.actor ??
             (game.canvas?.tokens?.controlled?.[0]?.actor as
-                CosmereActor | undefined) ??
-            (game.user?.character as CosmereActor | undefined);
+                Actor.Stored | undefined) ??
+            (game.user?.character as Actor.Stored | undefined);
 
         // Ensure an actor was found
         if (!options.actor) {
@@ -1440,7 +1437,9 @@ export class CosmereItem<
             user: game.user.id,
             speaker:
                 options.speaker ??
-                ChatMessage.getSpeaker({ actor: options.actor }),
+                ChatMessage.getSpeaker({
+                    actor: options.actor as Actor.Stored,
+                }),
             rolls: [] as foundry.dice.Roll[],
             flags: {} as Record<string, unknown>,
         };
@@ -1559,7 +1558,9 @@ export class CosmereItem<
             user: game.user.id,
             speaker:
                 options.speaker ??
-                ChatMessage.getSpeaker({ actor: options.actor }),
+                ChatMessage.getSpeaker({
+                    actor: options.actor as Actor.Stored,
+                }),
             rolls: [] as foundry.dice.Roll[],
             flags: {} as Record<string, unknown>,
         };

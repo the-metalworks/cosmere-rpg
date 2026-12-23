@@ -329,7 +329,7 @@ export class CosmereActor<
     public override async _preCreate(
         data: Actor.CreateData,
         options: Actor.Database.PreCreateOptions,
-        user: User,
+        user: User.Stored,
     ): Promise<boolean | void> {
         if ((await super._preCreate(data, options, user)) === false)
             return false;
@@ -448,9 +448,7 @@ export class CosmereActor<
         EmbeddedName extends Actor.Embedded.Name,
     >(
         embeddedName: EmbeddedName,
-        data:
-            | foundry.abstract.Document.CreateDataForName<EmbeddedName>[]
-            | undefined,
+        data: foundry.abstract.Document.CreateDataForName<EmbeddedName>[],
         operation?: foundry.abstract.Document.Database.CreateOperationForName<EmbeddedName>,
     ) {
         // Pre create actions
@@ -515,7 +513,7 @@ export class CosmereActor<
     public override toggleStatusEffect(
         statusId: string,
         options?: Actor.ToggleStatusEffectOptions,
-    ): Promise<ActiveEffect.Implementation | boolean | undefined> {
+    ): Promise<ActiveEffect.Stored | boolean | undefined> {
         // Check if actor is immune to status effect
         if (
             statusId in this.system.immunities.condition &&
@@ -864,7 +862,7 @@ export class CosmereActor<
         await ChatMessage.create({
             author: game.user.id,
             speaker: ChatMessage.getSpeaker({
-                actor: this,
+                actor: this as Actor.Stored,
             }),
             flags,
             rolls,
@@ -983,7 +981,7 @@ export class CosmereActor<
             const messageConfig = {
                 author: game.user.id,
                 speaker: ChatMessage.getSpeaker({
-                    actor: this,
+                    actor: this as Actor.Stored,
                 }),
                 flags: {} as Record<string, unknown>,
             };
@@ -1081,7 +1079,7 @@ export class CosmereActor<
                     speaker:
                         options.speaker ??
                         ChatMessage.getSpeaker({
-                            actor: this,
+                            actor: this as Actor.Stored,
                         }),
                     flags: {},
                 },
