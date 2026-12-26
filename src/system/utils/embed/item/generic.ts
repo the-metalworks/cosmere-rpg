@@ -74,7 +74,7 @@ export function createInlineEmbed(
     content: HTMLElement | HTMLCollection,
     config: TextEditor.DocumentHTMLEmbedConfig,
     options?: TextEditor.EnrichmentOptions,
-): Promise<HTMLElement | null> {
+): Promise<foundry.applications.elements.HTMLDocumentEmbedElement | null> {
     const section = document.createElement('section');
     if (content instanceof HTMLCollection) section.append(...content);
     else section.append(content);
@@ -82,7 +82,7 @@ export function createInlineEmbed(
     section.classList.add('item-embed', item.type);
 
     // Parse the uuid
-    const { id, uuid, collection } = foundry.utils.parseUuid(item.uuid);
+    const { id, uuid, collection } = foundry.utils.parseUuid(item.uuid!)!;
 
     // Set attributes
     section.setAttribute('draggable', 'true');
@@ -96,7 +96,9 @@ export function createInlineEmbed(
     )
         section.dataset.pack = collection.collection;
 
-    return Promise.resolve(section);
+    return Promise.resolve(
+        section as foundry.applications.elements.HTMLDocumentEmbedElement,
+    );
 }
 
 export function getLinkDataStr(

@@ -722,7 +722,7 @@ export class CosmereItem<
         content: HTMLElement | HTMLCollection,
         config: TextEditor.DocumentHTMLEmbedConfig,
         options?: TextEditor.EnrichmentOptions,
-    ): Promise<HTMLElement | null> {
+    ): Promise<foundry.applications.elements.HTMLDocumentEmbedElement | null> {
         const embedHelpers = getEmbedHelpers(this);
         return (
             embedHelpers.createInlineEmbed?.(this, content, config, options) ??
@@ -734,7 +734,7 @@ export class CosmereItem<
         content: HTMLElement | HTMLCollection,
         config: TextEditor.DocumentHTMLEmbedConfig,
         options?: TextEditor.EnrichmentOptions,
-    ): Promise<HTMLElement | null> {
+    ): Promise<foundry.applications.elements.HTMLDocumentEmbedElement | null> {
         const embedHelpers = getEmbedHelpers(this);
         return (
             embedHelpers.createFigureEmbed?.(this, content, config, options) ??

@@ -76,7 +76,7 @@ export function registerCustomEnrichers() {
                 section.classList.add('content-link-anchor');
 
                 // Parse the uuid
-                const { id, collection, type } = foundry.utils.parseUuid(uuid);
+                const { id, collection, type } = foundry.utils.parseUuid(uuid)!;
 
                 // Set attributes
                 section.setAttribute('draggable', 'true');
@@ -376,7 +376,7 @@ function enrichTest(
     const linkOptions = {
         actorId:
             source instanceof CosmereActor
-                ? source.uuid
+                ? source.uuid!
                 : ((source as unknown as CosmereItem).actor?.uuid ?? ''),
         source: source?.uuid ?? '',
         data: {
@@ -484,7 +484,7 @@ async function enrichDamage(
     const linkOptions = {
         actorId:
             source instanceof CosmereActor
-                ? source.uuid
+                ? source.uuid!
                 : ((source as unknown as CosmereItem).actor?.uuid ?? ''),
         source: source?.uuid ?? '',
         data: {

@@ -36,14 +36,16 @@ export function createInlineEmbed(
     content: HTMLElement | HTMLCollection,
     config: TextEditor.DocumentHTMLEmbedConfig,
     options?: TextEditor.EnrichmentOptions,
-): Promise<HTMLElement | null> {
+): Promise<foundry.applications.elements.HTMLDocumentEmbedElement | null> {
     const section = document.createElement('section');
     if (content instanceof HTMLCollection) section.append(...content);
     else section.append(content);
 
     section.classList.add('item-embed', 'talent-tree');
 
-    return Promise.resolve(section);
+    return Promise.resolve(
+        section as foundry.applications.elements.HTMLDocumentEmbedElement,
+    );
 }
 
 async function getEmbedApp(
@@ -53,19 +55,19 @@ async function getEmbedApp(
 ): Promise<TalentTreeEmbed> {
     const journalEntry = page.parent as unknown as JournalEntry;
 
-    if (!EMBEDDED_APPS[journalEntry.uuid])
-        EMBEDDED_APPS[journalEntry.uuid] = {};
-    if (!EMBEDDED_APPS[journalEntry.uuid][page.id!])
-        EMBEDDED_APPS[journalEntry.uuid][page.id!] = {};
-    if (!EMBEDDED_APPS[journalEntry.uuid][page.id!][item.id!]) {
-        EMBEDDED_APPS[journalEntry.uuid][page.id!][item.id!] =
+    if (!EMBEDDED_APPS[journalEntry.uuid!])
+        EMBEDDED_APPS[journalEntry.uuid!] = {};
+    if (!EMBEDDED_APPS[journalEntry.uuid!][page.id!])
+        EMBEDDED_APPS[journalEntry.uuid!][page.id!] = {};
+    if (!EMBEDDED_APPS[journalEntry.uuid!][page.id!][item.id!]) {
+        EMBEDDED_APPS[journalEntry.uuid!][page.id!][item.id!] =
             new TalentTreeEmbed({
                 item,
                 position: { width: (config.width ?? 600) as number },
             });
     }
 
-    const app = EMBEDDED_APPS[journalEntry.uuid][page.id!][item.id!];
+    const app = EMBEDDED_APPS[journalEntry.uuid!][page.id!][item.id!];
 
     if (config.x || config.y || config.zoom) {
         app.view = {};
@@ -78,9 +80,9 @@ async function getEmbedApp(
     }
 
     if (config.link) {
-        app.linkedItem = (await fromUuid(
+        app.linkedItem = (await fromUuid<TalentTreeItem>(
             config.link as string,
-        )) as unknown as CosmereItem;
+        ))!;
     }
 
     return app;
@@ -90,10 +92,12 @@ Hooks.on('renderJournalEntryPageSheet', (app, html) => {
     const page = app.document;
     const journalEntry = page.parent;
     if (!journalEntry) return;
-    if (!EMBEDDED_APPS[journalEntry.uuid]?.[page.id!]) return;
+    if (!EMBEDDED_APPS[journalEntry.uuid!]?.[page.id!]) return;
 
     // Get all embedded applications for this page
-    const embedApps = Object.values(EMBEDDED_APPS[journalEntry.uuid][page.id!]);
+    const embedApps = Object.values(
+        EMBEDDED_APPS[journalEntry.uuid!][page.id!],
+    );
 
     setTimeout(() => {
         // Render each embedded application
@@ -112,15 +116,15 @@ Hooks.on('renderJournalEntryPageSheet', (app, html) => {
 Hooks.on('closeJournalEntrySheet', (app) => {
     const journalEntry = app.document;
 
-    if (!EMBEDDED_APPS[journalEntry.uuid]) return;
+    if (!EMBEDDED_APPS[journalEntry.uuid!]) return;
 
-    Object.values(EMBEDDED_APPS[journalEntry.uuid]).forEach((pageApps) => {
+    Object.values(EMBEDDED_APPS[journalEntry.uuid!]).forEach((pageApps) => {
         Object.values(pageApps).forEach((embedApp) => {
             void embedApp.close();
         });
     });
 
-    delete EMBEDDED_APPS[journalEntry.uuid];
+    delete EMBEDDED_APPS[journalEntry.uuid!];
 });
 
 export default {
