@@ -1,6 +1,10 @@
 @use 'character.scss';
 @use 'adversary.scss';
 
+.detached > .application.sheet.actor{
+    max-width: calc(100% - 40px);
+}
+
 .application.sheet.actor {
     --border-sheet-corner-svg: url('assets/icons/svg/sheet/border_sheet_actor_corner.svg');
 
