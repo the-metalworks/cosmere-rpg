@@ -5,6 +5,7 @@ import { TEMPLATES } from '@src/system/utils/templates';
 
 // Mixins
 import { ComponentHandlebarsApplicationMixin } from '@system/applications/component-system';
+import { getOwnershipVisibility } from '../../ownership-visibility-menu';
 
 const { ApplicationV2 } = foundry.applications.api;
 
@@ -72,11 +73,17 @@ export class ConfigureSkillsDialog extends ComponentHandlebarsApplicationMixin(
     /* --- Context --- */
 
     public async _prepareContext() {
+        const visibility = getOwnershipVisibility();
         return {
             ...(await super._prepareContext()),
             actor: this.actor,
             attributeGroups: Object.keys(CONFIG.COSMERE.attributeGroups),
             isEditMode: true,
+            visibility: { limited: visibility.limited.adversary },
+            isObserver: this.actor.testUserPermission(
+                game.user,
+                CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER,
+            ),
         };
     }
 }
