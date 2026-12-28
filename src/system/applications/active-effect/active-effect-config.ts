@@ -23,7 +23,8 @@ import { SYSTEM_ID } from '@src/system/constants';
 
 const { ActiveEffectConfig } = foundry.applications.sheets;
 
-export interface BaseActiveEffectRenderContext {
+export interface BaseActiveEffectRenderContext
+    extends ActiveEffectConfig.RenderContext {
     effect: CosmereActiveEffect;
 }
 

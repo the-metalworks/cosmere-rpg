@@ -38,10 +38,12 @@ export const TEMPLATES = {
     ACTIVE_EFFECT_CHANGES_TAB: 'active-effects/effect-changes-tab.hbs',
     ACTIVE_EFFECT_EVENTS_TAB: 'active-effects/effect-events-tab.hbs',
     ACTIVE_EFFECT_ACTIONS_TAB: 'active-effects/effect-actions-tab.hbs',
-    ACTIVE_EFFECT_CHANGE: 'active-effects/effect-change.hbs',
     ACTIVE_EFFECT_EVENT_RULES_LIST:
         'active-effects/components/event-rules-list.hbs',
     ACTIVE_EFFECT_ACTIONS_LIST: 'active-effects/components/actions-list.hbs',
+    ACTIVE_EFFECT_CHANGES_LIST: 'active-effects/components/changes-list.hbs',
+    ACTIVE_EFFECT_CHANGES_LIST_ENTRY:
+        'active-effects/components/changes-list-entry.hbs',
 
     // ACTOR BASE
     ACTOR_BASE_NAVIGATION: 'actors/parts/navigation.hbs',

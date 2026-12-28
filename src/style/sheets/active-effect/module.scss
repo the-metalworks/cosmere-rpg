@@ -1,0 +1,173 @@
+.application.sheet.active-effect-config {
+
+    /* --- Components --- */
+
+    app-item-properties {
+        flex: 0;
+    }
+
+    app-effect-details-tab,
+    app-effect-actions-list,
+    .menu,
+    .item-details-form {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        &:empty {
+            display: none;
+        }
+
+        input {
+            color: var(--cosmere-color-text-sub);
+            font-variant: lining-nums;
+            font-weight: 600;
+        }
+
+        input:read-only {
+            color: var(--cosmere-color-faded);
+        }
+
+        input[type="checkbox"] {
+            flex: 0 0 20px;
+        }
+
+        label {
+            color: var(--cosmere-color-text-sub);
+            flex: 1;
+            font-weight: 600;
+            font-variant: lining-nums;
+
+            .units {
+                color: var(--cosmere-color-faded);
+            }
+        }
+
+        .form-group,
+        .form-group-stacked {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 0;
+            min-height: 32px;
+
+            &.collapsible {
+                gap: 0;
+
+                &.expanded {
+                    gap: 0.5rem;
+                }
+            }
+
+            .form-fields-list {
+                display: flex;
+                flex-direction: column;
+                flex: 2;
+                gap: 4px;
+                align-items: center;
+            }
+
+            > app-id-input,
+            .form-fields {
+                display: flex;
+                flex-direction: row;
+                flex: 2;
+                gap: 4px;
+                align-items: center;
+
+                input[type="text"],
+                input[type="number"] {
+                    border-radius: 6px;
+                    background-color: var(--cosmere-color-base-4);
+                    padding: 0 0.5rem;
+                    flex: 1;
+
+                    &:read-only {
+                        background-color: var(--cosmere-color-base-3);
+                    }
+
+                    &::placeholder {
+                        color: var(--cosmere-color-faded);
+                    }
+                }
+
+                input[type="range"] {
+                    flex: 3;
+                    --range-track-color: var(--cosmere-color-base-4);
+                    --range-thumb-background-color: var(--cosmere-color-accent);
+                    --range-thumb-border-color: transparent;
+                }
+
+                select {
+                    background-color: var(--cosmere-color-base-4);
+                    border-radius: 6px;
+                    padding: 0 0.25rem;
+                    flex: 2;
+
+                    &:disabled {
+                        background-color: var(--cosmere-color-base-3);
+                    }
+                }
+
+                > .extra {
+                    flex: 0;
+                }
+
+                > .delim {
+                    flex: none;
+                }
+            }
+        }
+
+        .form-group-stacked {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .hint {
+            color: var(--cosmere-color-faded);
+            margin: 0;
+        }
+    }
+
+    app-effect-changes-list header, app-effect-changes-list ol {
+        align-items: center;
+        display: grid;
+        gap: 0.25rem;
+        grid-template-columns: 12rem 7rem 7rem 4rem 1rem;
+        margin: 0;
+        padding: 2px;
+        position: relative;
+    }
+
+    app-effect-changes-list .header {
+        text-align: left;
+    }
+
+    app-ancestry-advancement-talent-list,
+    app-ancestry-bonus-talents {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+
+        p {
+            flex: 1;
+            min-height: 32px;
+        }
+
+        .drop-area {
+            margin: 0;
+        }
+
+        .item.talent .details .level > input {
+            height: 20px;
+            font-family: var(--cosmere-font-normal);
+            font-variant: lining-nums;
+            font-weight: 600;
+            font-size: var(--font-size-12);
+            field-sizing: content;
+            color: var(--cosmere-color-text-sub);
+            text-align: center;
+        }
+    }
+}

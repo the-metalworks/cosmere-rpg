@@ -1,4 +1,5 @@
-<section class="tab{{#if tab.active}} active{{/if}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+{{#with (lookup tabsMap "duration") as |tab|}}
+<div class="tab tab-content {{tab.cssClass}}" data-tab="duration" data-group="primary">
     {{#if start}}
     <fieldset class="start-data">
         <legend>{{localize "EFFECT.START.Header"}}</legend>
@@ -10,7 +11,7 @@
         <div class="form-group">
             <span class="label">{{localize "DOCUMENT.Combat"}}</span>
             <div class="form-fields">
-                {{localize "EFFECT.START.Combat" round=start.round turn=start.turn}}
+                {{localize "EFFECT.START.Combat" round=@root.start.round turn=@root.start.turn}}
             </div>
         </div>
         {{#if @root.start.combatant}}
@@ -40,4 +41,5 @@
         </div>
         {{formGroup @root.fields.duration.fields.expiry choices=@root.expiryEvents value=@root.source.duration.expiry rootId=@root.rootId}}
     </fieldset>
-</section>
+</div>
+{{/with}}
