@@ -30,6 +30,19 @@ export const TEMPLATES = {
     COMPONENT_MATCH_DOCUMENT_RESOURCE_TARGET:
         'general/components/match-document-resource-target.hbs',
 
+    // ACTIVE EFFECTS
+    ACTIVE_EFFECT_BASE_HEADER: 'active-effects/components/header.hbs',
+    ACTIVE_EFFECT_BASE_CONTENT: 'active-effects/content.hbs',
+    ACTIVE_EFFECT_DETAILS_TAB: 'active-effects/effect-details-tab.hbs',
+    ACTIVE_EFFECT_DURATION_TAB: 'active-effects/effect-duration-tab.hbs',
+    ACTIVE_EFFECT_CHANGES_TAB: 'active-effects/effect-changes-tab.hbs',
+    ACTIVE_EFFECT_EVENTS_TAB: 'active-effects/effect-events-tab.hbs',
+    ACTIVE_EFFECT_ACTIONS_TAB: 'active-effects/effect-actions-tab.hbs',
+    ACTIVE_EFFECT_CHANGE: 'active-effects/effect-change.hbs',
+    ACTIVE_EFFECT_EVENT_RULES_LIST:
+        'active-effects/components/event-rules-list.hbs',
+    ACTIVE_EFFECT_ACTIONS_LIST: 'active-effects/components/actions-list.hbs',
+
     // ACTOR BASE
     ACTOR_BASE_NAVIGATION: 'actors/parts/navigation.hbs',
     ACTOR_BASE_BOX_CORNERS: 'actors/parts/box-corners.hbs',

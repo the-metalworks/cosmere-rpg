@@ -1,6 +1,7 @@
 import { DataSchema } from '../types';
 
 const SCHEMA = () => ({
+    ...foundry.data.ActiveEffectTypeDataModel.defineSchema(),
     isStackable: new foundry.data.fields.BooleanField({
         required: true,
         initial: false,
@@ -14,10 +15,8 @@ const SCHEMA = () => ({
 
 export type ActiveEffectDataSchema = DataSchema<typeof SCHEMA>;
 
-export class ActiveEffectDataModel extends foundry.abstract.TypeDataModel<
-    ActiveEffectDataSchema,
-    ActiveEffect
-> {
+export class ActiveEffectDataModel extends foundry.data
+    .ActiveEffectTypeDataModel<ActiveEffectDataSchema> {
     static defineSchema() {
         return SCHEMA();
     }

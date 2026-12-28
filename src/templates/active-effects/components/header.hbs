@@ -1,0 +1,16 @@
+<header class="sheet-header">
+    <div class="border"></div>
+    <div class="type-header">
+        <span class="document-type">
+            Effect
+        </span>
+    </div>
+    <div class="item-header">
+        <div class="portrait">
+            <img name="img" src="{{effect.img}}" data-tooltip="{{effect.name}}" {{#if editable}}data-edit="img" data-action="edit-image"{{/if}}>
+        </div>
+        <span class="document-name">
+            <input class="value" name="name" type="text" value="{{effect.name}}">
+        </span>
+    </div>
+</header>

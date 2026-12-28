@@ -1,0 +1,16 @@
+{{log "Rendering Active Effect content"}}
+{{log this}}
+
+<section class="sheet-content">
+    {{app-active-effect-header}}
+    {{> tabs tabs=tabs ignoreLabel=false}}
+    <div class="scroll-container">
+        <section class="tab-body">
+            {{> effect-details-tab}}
+            {{> effect-duration-tab}}
+            {{!-- {{> effect-changes-tab}} --}}
+            {{!-- {{> effect-events-tab}} --}}
+            {{> effect-actions-tab}}
+        </section>
+    </div>
+</section>

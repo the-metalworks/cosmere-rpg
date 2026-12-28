@@ -1,13 +1,34 @@
-import { CosmereActor } from '@system/documents/actor';
+import { ActionItem, CosmereActor, CosmereItem } from '@system/documents';
 
 import { ItemType, Status } from '@system/types/cosmere';
 
 // Utils
 import { tryApplyRollData } from '@system/utils/changes';
+import { EmbeddedDocumentsConfig } from './embed-config/types';
 
 export class CosmereActiveEffect<
     out SubType extends ActiveEffect.SubType = ActiveEffect.SubType,
 > extends ActiveEffect<SubType> {
+    static metadata = Object.freeze(
+        foundry.utils.mergeObject(
+            super.metadata,
+            {
+                embeddedConfig: {
+                    base: {
+                        Item: {
+                            // Allow actions to be embedded in ActiveEffects by default, but disallow all other item types
+                            base: false,
+                            action: true,
+                        },
+                    },
+                },
+            },
+            { inplace: false },
+        ),
+    );
+
+    declare items: foundry.abstract.EmbeddedCollection<CosmereItem, this>;
+
     /* --- Accessors --- */
 
     /**
@@ -49,6 +70,71 @@ export class CosmereActiveEffect<
      */
     public get isInContainer() {
         return this.parent!.type === ItemType.EffectsContainer;
+    }
+
+    public get hasActions(): boolean {
+        return this.actions.length > 0;
+    }
+
+    /**
+     * Whether or not this item has actions that are currently usable for the character.
+     * Currently checks whether the effect is active.
+     */
+    public get hasUsableActions(): boolean {
+        return this.active ? this.hasActions : false;
+    }
+
+    public get actions(): readonly ActionItem[] {
+        return this.items.filter((item) => item.isAction());
+    }
+
+    public get defaultAction(): ActionItem | null {
+        return this.actions.at(0) ?? null;
+    }
+
+    public get allEmbeddedItems(): readonly CosmereItem[] {
+        if (this.items) {
+            return Array.from(this.items).flatMap((item) => [
+                item,
+                ...item.allEmbeddedItems,
+            ]);
+        } else return [];
+    }
+
+    /** Returns an embedded item found in this item if it exists.
+     *
+     * @param uuid The UUID of the embedded item you want to get.
+     * @returns A {@link CosmereItem} or null if no document could be found.
+     */
+    public getEmbeddedItemFromUuid(uuid: string): CosmereItem | null {
+        const parsedUuid = foundry.utils.parseUuid(uuid);
+        if (!parsedUuid) {
+            console.warn(`UUID "${uuid}" could not be parsed`);
+            return null;
+        }
+
+        if (parsedUuid.primaryId !== this.id) {
+            console.warn(`UUID "${uuid}" does not belong to "${this.name}"`);
+            return null;
+        }
+
+        if (parsedUuid.type !== 'Item') {
+            console.warn(`UUID "${uuid}" is not an Item`);
+            return null;
+        }
+
+        const item = this.allEmbeddedItems.find(
+            (item) => item.id === parsedUuid.id,
+        );
+
+        if (!item) {
+            console.warn(
+                `"${this.name}" does not contain an embedded item with ID "${parsedUuid.id}"`,
+            );
+            return null;
+        }
+
+        return item;
     }
 
     /* --- Lifecylce --- */

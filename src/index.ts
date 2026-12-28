@@ -56,7 +56,7 @@ declare global {
 
 // TODO: Resolve typing issues
 // NOTE: Use any as workaround for foundry-vtt-types issues
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 Hooks.once('init', async () => {
     globalThis.cosmereRPG = Object.assign(game.system, {
@@ -71,7 +71,7 @@ Hooks.once('init', async () => {
     CONFIG.Actor.dataModels = dataModels.actor.config;
     CONFIG.Actor.documentClass = documents.CosmereActor;
 
-    CONFIG.Item.dataModels = dataModels.item.config as any;
+    CONFIG.Item.dataModels = dataModels.item.config;
     CONFIG.Item.documentClass = documents.CosmereItem;
 
     CONFIG.Combat.documentClass = documents.CosmereCombat;
@@ -84,11 +84,8 @@ Hooks.once('init', async () => {
 
     CONFIG.Token.documentClass = documents.CosmereTokenDocument;
 
-    (CONFIG.ActiveEffect as AnyMutableObject).dataModels =
-        dataModels.activeEffect.config;
-    CONFIG.ActiveEffect.documentClass =
-        documents.CosmereActiveEffect as typeof ActiveEffect as any;
-    CONFIG.ActiveEffect.legacyTransferral = false;
+    CONFIG.ActiveEffect.dataModels = dataModels.activeEffect.config;
+    CONFIG.ActiveEffect.documentClass = documents.CosmereActiveEffect;
 
     Roll.TOOLTIP_TEMPLATE = `${TEMPLATES.DIRECTORY}${TEMPLATES.CHAT_ROLL_TOOLTIP}`;
 
@@ -157,6 +154,10 @@ Hooks.once('init', async () => {
     registerItemSheet(
         ItemType.TalentTree,
         applications.item.TalentTreeItemSheet as any,
+    );
+
+    registerEffectSheet(
+        applications.activeEffect.BaseActiveEffectConfig as any,
     );
 
     CONFIG.Dice.types.push(dice.PlotDie);
@@ -282,6 +283,20 @@ function registerItemSheet(
         makeDefault: true,
         label: `TYPES.Item.${type}`,
     });
+}
+
+function registerEffectSheet(
+    sheet: typeof foundry.applications.api.ApplicationV2,
+) {
+    foundry.applications.apps.DocumentSheetConfig.registerSheet(
+        ActiveEffect,
+        SYSTEM_ID,
+        sheet as any,
+        {
+            makeDefault: true,
+            label: `TODO REPLACE`,
+        },
+    );
 }
 
 /**
@@ -429,4 +444,4 @@ function configureFonts() {
     });
 }
 
-/* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment */
+/* eslint-enable @typescript-eslint/no-explicit-any */

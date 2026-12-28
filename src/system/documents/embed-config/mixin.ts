@@ -11,8 +11,8 @@ import { isAmountLimit, isBooleanLimit, isEmbedLimit } from './utils';
 
 export function EmbedConfigMixin<
     const DocumentClass extends Document.Constructable.SystemConstructor,
-    const DocumentType extends
-        foundry.abstract.Document.Type = DocumentTypeOf<DocumentClass>,
+    const DocumentType extends foundry.abstract.Document.Type =
+        DocumentTypeOf<DocumentClass>,
 >(cls: DocumentClass) {
     return class EmbedConfigDocument extends cls {
         declare static metadata: foundry.abstract.Document.MetadataFor<DocumentType> & {
@@ -185,7 +185,6 @@ export function EmbedConfigMixin<
                         ? allOfType.slice(0, excess)
                         : allOfType.slice(-excess);
 
-                //@ts-expect-error - Document.Any has the delete method typed with operation as never.
                 toDelete.forEach((d) => void d.delete());
             }
 

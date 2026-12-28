@@ -1157,7 +1157,9 @@
                     "Details": "Details",
                     "Talents": "Talents",
                     "Events": "Events",
-                    "Actions": "Actions"
+                    "Actions": "Actions",
+                    "Duration": "Duration",
+                    "Changes": "Changes"
                 },
                 "Identifier": {
                     "Label": "Identifier",

@@ -1,0 +1,17 @@
+{{#with (lookup tabsMap "details") as |tab|}}
+<div class="tab tab-content {{tab.cssClass}}" data-tab="details" data-group="primary">
+    {{formGroup @root.fields.tint value=@root.source.tint rootId=@root.rootId placeholder="#ffffff"}}
+    {{formGroup @root.fields.description value=@root.source.description rootId=@root.rootId}}
+    {{formGroup @root.fields.disabled value=@root.source.disabled rootId=@root.rootId}}
+
+    {{#if isActorEffect}}
+    {{formGroup @root.fields.origin value=@root.source.origin rootId=@root.rootId disabled=true}}
+    {{else}}
+    {{formGroup @root.fields.transfer value=@root.source.transfer rootId=@root.rootId}}
+    {{/if}}
+
+    {{formGroup @root.fields.statuses value=@root.source.statuses options=@root.statuses sort=true rootId=@root.rootId classes="statuses"}}
+    {{formGroup @root.fields.showIcon value=@root.source.showIcon options=@root.showIconOptions rootId=@root.rootId}}
+</div>
+
+{{/with}}

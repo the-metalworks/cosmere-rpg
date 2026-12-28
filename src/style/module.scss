@@ -9,7 +9,6 @@
 @use 'starter-rules/mb-journal.scss';
 
 .application.sheet:not(.scene-config,
-    .active-effect-config,
     .journal-sheet,
     .roll-table-sheet,
     .token-config),

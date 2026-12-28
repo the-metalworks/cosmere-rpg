@@ -1,7 +1,7 @@
 @use 'talent-tree.scss';
 @use 'talents-provider.scss';
 
-.application.sheet.item {
+.application.sheet.item, .application.sheet.active-effect-config {
     --border-sheet-corner-svg: url('assets/icons/svg/sheet/border_sheet_item_corner.svg');
     --border-header-svg: url('assets/icons/svg/sheet/border_item_header.svg');
 
@@ -442,7 +442,7 @@
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
-        
+
         p {
             flex: 1;
             min-height: 32px;
