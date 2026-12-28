@@ -27,7 +27,7 @@ export class CosmereActiveEffect<
         ),
     );
 
-    declare items: foundry.abstract.EmbeddedCollection<CosmereItem, this>;
+    declare items: foundry.abstract.EmbeddedCollection<ActionItem, this>;
 
     /* --- Accessors --- */
 

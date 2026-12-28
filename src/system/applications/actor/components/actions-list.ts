@@ -39,8 +39,7 @@ interface ActionListSectionData extends ItemListSection {
     itemData: Record<string, AdditionalItemData>;
 }
 
-export interface ActorActionsListComponentRenderContext
-    extends BaseActorSheetRenderContext {
+export interface ActorActionsListComponentRenderContext extends BaseActorSheetRenderContext {
     actionsSearch?: {
         text: string;
         sort: SortMode;
@@ -378,9 +377,17 @@ export class ActorActionsListComponent extends ActorItemListComponent {
             item.isAction() ? [item] : item.actions,
         );
 
+        for (const effect of this.application.actor.applicableEffects) {
+            if (effect.active) {
+                for (const effAction of effect.items) {
+                    activatableItems.push(effAction);
+                }
+            }
+        }
+
         // Ensure all actions have an expand state record
         actions.forEach((item) => {
-            if (!((item.id!) in this.itemState)) {
+            if (!(item.id! in this.itemState)) {
                 this.itemState[item.id!] = {
                     expanded: false,
                 };

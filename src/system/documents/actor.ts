@@ -208,9 +208,17 @@ export class CosmereActor<
     }
 
     public get actions(): readonly ActionItem[] {
-        return Array.from(this.items).flatMap((item) =>
+        const actions = Array.from(this.items).flatMap((item) =>
             item.isAction() ? [item] : item.actions,
         );
+        for (const effect of this.applicableEffects) {
+            if (effect.active) {
+                for (const effAction of effect.items) {
+                    actions.push(effAction);
+                }
+            }
+        }
+        return actions;
     }
 
     public get ancestry(): AncestryItem | undefined {
@@ -1437,7 +1445,6 @@ export class CosmereActor<
         for (const effect of this.effects) {
             yield effect;
         }
-        if (CONFIG.ActiveEffect.legacyTransferral) return;
         for (const item of this.items) {
             for (const effect of item.effects) {
                 if (effect.transfer) yield effect;
