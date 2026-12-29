@@ -58,20 +58,21 @@ export class EffectChangesListComponent extends HandlebarsApplicationComponent<
         void this.render();
     }
 
-    private static onDeleteChange(
+    private static async onDeleteChange(
         this: EffectChangesListComponent,
         event: Event,
     ) {
-        // Get id
-        const id = $(event.target!).closest('.action[data-id]').data('id') as
-            string | undefined;
-        if (!id) return;
+        const changes = this.effect.system.changes;
+        const row = $(event.target ?? event.currentTarget!).closest('li');
+        const index = Number(row.data('index')) || 0;
+        changes.splice(index, 1);
+        await this.effect.update({
+            system: {
+                changes,
+            },
+        });
 
-        // Get action
-        const action = this.effect.items.get(id);
-        if (!action) return;
-
-        void action.deleteDialog();
+        void this.render();
     }
 
     /* --- Context --- */
@@ -130,6 +131,7 @@ export class EffectChangesListComponent extends HandlebarsApplicationComponent<
         return Promise.resolve({
             ...context,
             changes: changeContexts,
+            fields,
         });
     }
 }

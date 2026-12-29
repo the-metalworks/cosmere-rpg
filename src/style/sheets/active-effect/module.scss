@@ -130,8 +130,246 @@
         }
     }
 
-    app-effect-changes-list .header {
-        text-align: left;
+    app-effect-changes-list {
+        .change-list {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+
+            &>[data-component-id] {
+                display: block;
+            }
+
+            &>li.change.header {
+                margin: 0;
+                list-style-type: none;
+            }
+
+            &:not(.expanded),
+            &.empty {
+                >li.change.header {
+                    border-radius: 6px 6px 0 0;
+                }
+            }
+
+            .change {
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                text-align: center;
+                justify-content: center;
+                padding: 0.375rem;
+                background-color: var(--cosmere-color-base-3);
+
+                .details {
+                    display: flex;
+                    flex-direction: row;
+                    align-items: center;
+                    gap: 0.75rem;
+                }
+
+                input {
+                    color: var(--cosmere-color-text-sub);
+                    font-variant: lining-nums;
+                    font-weight: 600;
+                }
+
+                input[type="text"],
+                input[type="number"] {
+                    border-radius: 6px;
+                    background-color: var(--cosmere-color-base-4);
+                    padding: 0 0.5rem;
+                    flex: 1;
+
+                    &:read-only {
+                        background-color: var(--cosmere-color-base-3);
+                    }
+
+                    &::placeholder {
+                        color: var(--cosmere-color-faded);
+                    }
+                }
+
+                input[type="range"] {
+                    flex: 3;
+                    --range-track-color: var(--cosmere-color-base-4);
+                    --range-thumb-background-color: var(--cosmere-color-accent);
+                    --range-thumb-border-color: transparent;
+                }
+
+                select {
+                    background-color: var(--cosmere-color-base-4);
+                    border-radius: 6px;
+                    padding: 0 0.25rem;
+                    flex: 2;
+
+                    &:disabled {
+                        background-color: var(--cosmere-color-base-3);
+                    }
+                }
+
+                .description {
+                    text-align: left;
+                }
+
+                .title,
+                .name {
+                    font-family: var(--cosmere-font-normal);
+                    font-variant: lining-nums;
+                    text-align: left;
+                    flex: 1;
+                }
+
+                .title {
+                    margin-left: 0.25rem;
+                    font-size: var(--font-size-14);
+                    font-weight: 600;
+                    color: var(--cosmere-color-text-main);
+                }
+
+                .name {
+                    font-size: var(--font-size-13);
+                    font-weight: 600;
+                    color: var(--cosmere-color-text-sub);
+                    display: flex;
+                    flex-direction: column;
+
+                    .traits {
+                        font-size: var(--font-size-10);
+                        font-weight: bold;
+                        font-variant: lining-nums;
+                        color: var(--cosmere-color-faded);
+
+                        .highlight {
+                            color: var(--cosmere-color-text-accent);
+                        }
+                    }
+
+                    &.inline {
+                        display: block;
+                    }
+                }
+
+                .controls {
+                    width: 34px;
+                    text-align: center;
+                    display: flex;
+                    gap: 0.375rem;
+                    justify-content: flex-end;
+
+                    &.start {
+                        justify-content: center;
+                        margin-right: 4px;
+                    }
+
+                    a {
+                        width: 14px;
+                    }
+                }
+
+                .controls,
+                .subtitle,
+                .detail {
+                    width: 55px;
+                    color: var(--cosmere-color-text-sub);
+                    text-transform: uppercase;
+
+                    &.nowrap{
+                        white-space:nowrap;
+                    }
+
+                    &.wide {
+                        width: 76px;
+                    }
+
+                    &.extrawide {
+                        width: 114px;
+                    }
+
+                    &.doublewide {
+                        width: 152px;
+                    }
+
+                    &.thin {
+                        width: 16px;
+                    }
+
+                    &.flexible {
+                        flex: 1;
+                    }
+                }
+
+                .subtitle {
+                    font-family: var(--cosmere-font-header);
+                    font-size: var(--font-size-8);
+                    margin-top: 4px;
+                }
+
+                .detail {
+                    font-family: var(--cosmere-font-normal);
+                    font-size: var(--font-size-10);
+                    font-weight: 600;
+                    font-variant: lining-nums;
+                    vertical-align: middle;
+
+                    .target {
+                        display: inline-block;
+                        vertical-align: middle;
+                    }
+                }
+
+                .action,
+                .quantity,
+                .level {
+                    font-size: var(--font-size-12);
+                }
+
+                .quantity,
+                .resource,
+                .duration {
+                    display: flex;
+                    justify-content: space-evenly;
+
+                    &>a {
+                        color: var(--cosmere-color-faded);
+                    }
+                }
+
+                .weight {
+                    &>i {
+                        color: var(--cosmere-color-faded);
+                    }
+                }
+
+                .none {
+                    color: var(--cosmere-color-faded);
+                }
+
+                .restriction {
+                    font-size: var(--font-size-12);
+                    color: var(--cosmere-color-faded);
+                    text-transform: none;
+                }
+
+                .document-list {
+                    display: flex;
+                    flex-direction: row;
+                    flex-wrap: wrap;
+                    gap: 0.25rem;
+                }
+            }
+
+            .header {
+                min-height: 30px;
+                background-color: var(--cosmere-color-base-1);
+                border-radius: 6px 6px 0 0;
+                padding: 0 0.375rem;
+
+                &.basic {
+                    background-color: var(--cosmere-color-dark-1);
+                }
+            }
+        }
     }
 
     app-ancestry-advancement-talent-list,

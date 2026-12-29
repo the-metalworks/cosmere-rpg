@@ -3,29 +3,37 @@
 {{log this}}
 {{log "Root:"}}
 {{log @root}}
-<li data-index="{{index}}">
-    {{#if changeType}}
-    <div class="key">
-        {{formInput fields.key name=change.keyPath value=change.key}}
-    </div>
-    <div class="type">
-        {{formInput fields.type name=change.typePath value=change.type choices=changeTypes}}
-    </div>
-    <div class="value">
-        {{formInput fields.value name=change.valuePath value=change.value elementType="input"}}
-    </div>
-    <input type="hidden" name="{{change.phasePath}}" value="{{change.phase}}">
-    {{else}}
-    <div class="unregistered notification warning">
-        {{localize "EFFECT.CHANGES.Unregistered" type=change.type}}
-    </div>
-    {{/if}}
 
-    <div class="priority">
-        {{formInput fields.priority name=change.priorityPath value=change.priority placeholder=defaultPriority
-                    disabled=(not changeType)}}
-    </div>
-    <div class="controls">
-        <button type="button" class="inline-control icon fa-solid fa-trash" data-action="delete-change"></button>
-    </div>
+<li class="change" data-index="{{index}}">
+    <section class="details">
+        {{#if changeType}}
+        <div class="detail flexible key">
+            {{formInput fields.key name=change.keyPath value=change.key}}
+        </div>
+        <div class="detail wide type">
+            {{formInput fields.type name=change.typePath value=change.type choices=changeTypes}}
+        </div>
+        <div class="detail value">
+            {{formInput fields.value name=change.valuePath value=change.value elementType="input"}}
+        </div>
+        <input type="hidden" name="{{change.phasePath}}" value="{{change.phase}}">
+        {{else}}
+        <div class="unregistered notification warning flexible">
+            {{localize "EFFECT.CHANGES.Unregistered" type=change.type}}
+        </div>
+        {{/if}}
+
+        <div class="detail wide priority">
+            {{formInput fields.priority name=change.priorityPath value=change.priority placeholder=defaultPriority
+                        disabled=(not changeType)}}
+        </div>
+        <div class="controls icon active">
+            <a data-action="delete-change"
+                data-tooltip="COSMERE.Item.Sheet.ActionsList.Create"
+            >
+                {{!-- TODO: Fix Tooltip --}}
+                <i class="fa-solid fa-trash"></i>
+            </a>
+        </div>
+    </section>
 </li>
