@@ -1,45 +1,5 @@
 {{#with (lookup tabsMap "duration") as |tab|}}
 <div class="tab tab-content {{tab.cssClass}}" data-tab="duration" data-group="primary">
-    {{#if start}}
-    <fieldset class="start-data">
-        <legend>{{localize "EFFECT.START.Header"}}</legend>
-        <div class="form-group">
-            <span class="label">{{localize "EFFECT.FIELDS.start.time.label"}}</span>
-            <div class="form-fields">{{@root.start.time}}</div>
-        </div>
-        {{#if @root.start.combat}}
-        <div class="form-group">
-            <span class="label">{{localize "DOCUMENT.Combat"}}</span>
-            <div class="form-fields">
-                {{localize "EFFECT.START.Combat" round=@root.start.round turn=@root.start.turn}}
-            </div>
-        </div>
-        {{#if @root.start.combatant}}
-        <div class="form-group">
-            <span class="label">{{localize "DOCUMENT.Combatant"}}</span>
-            <div class="form-fields">
-                {{localize "EFFECT.START.Combatant" combatant=@root.start.combatantName initiative=@root.start.combatantInitiative}}
-            </div>
-        </div>
-        {{/if}}
-        {{/if}}
-    </fieldset>
-    {{/if}}
-    <fieldset>
-        <legend>{{localize "EFFECT.DURATION.Header"}}</legend>
-        <div class="form-group slim duration" @root.data-duration>
-            <label class="flexrow" for="{{@root.rootId}}-duration.value">
-                <span>{{localize "EFFECT.DURATION.Label"}}</span>
-                <span class="warning" hidden><i class="fa-duotone fa-triangle-exclamation"></i></span>
-            </label>
-            <div class="form-fields">
-                {{formInput @root.fields.duration.fields.value value=@root.source.duration.value id=(concat @root.rootId "-duration.value")
-                            aria=(object label=(localize "EFFECT.FIELDS.duration.value.label"))}}
-                {{formInput @root.fields.duration.fields.units value=@root.source.duration.units id=(concat @root.rootId "-duration.units")
-                            options=durationUnits aria=(object label=(localize "EFFECT.FIELDS.duration.units.label"))}}
-            </div>
-        </div>
-        {{formGroup @root.fields.duration.fields.expiry choices=@root.expiryEvents value=@root.source.duration.expiry rootId=@root.rootId}}
-    </fieldset>
+    {{app-effect-duration}}
 </div>
 {{/with}}

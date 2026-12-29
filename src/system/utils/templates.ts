@@ -44,6 +44,7 @@ export const TEMPLATES = {
     ACTIVE_EFFECT_CHANGES_LIST: 'active-effects/components/changes-list.hbs',
     ACTIVE_EFFECT_CHANGES_LIST_ENTRY:
         'active-effects/components/changes-list-entry.hbs',
+    ACTIVE_EFFECT_DURATION: 'active-effects/components/duration.hbs',
 
     // ACTOR BASE
     ACTOR_BASE_NAVIGATION: 'actors/parts/navigation.hbs',

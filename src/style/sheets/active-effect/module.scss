@@ -7,9 +7,9 @@
     }
 
     app-effect-details-tab,
+    app-effect-duration,
     app-effect-actions-list,
-    .menu,
-    .item-details-form {
+    app-effect-changes-list {
         display: flex;
         flex-direction: column;
         gap: 4px;
@@ -128,16 +128,6 @@
             color: var(--cosmere-color-faded);
             margin: 0;
         }
-    }
-
-    app-effect-changes-list header, app-effect-changes-list ol {
-        align-items: center;
-        display: grid;
-        gap: 0.25rem;
-        grid-template-columns: 12rem 7rem 7rem 4rem 1rem;
-        margin: 0;
-        padding: 2px;
-        position: relative;
     }
 
     app-effect-changes-list .header {

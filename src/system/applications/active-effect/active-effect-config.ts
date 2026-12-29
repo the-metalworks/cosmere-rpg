@@ -1,11 +1,5 @@
 import { CosmereActiveEffect } from '@system/documents';
-import {
-    DeepPartial,
-    AnyObject,
-    NONE,
-    AnyMutableObject,
-    NumberRange,
-} from '@system/types/utils';
+import { DeepPartial, AnyObject } from '@system/types/utils';
 import { renderSystemTemplate, TEMPLATES } from '@src/system/utils/templates';
 
 // Utils
@@ -18,8 +12,6 @@ import {
     DragDropApplicationMixin,
     TabApplicationRenderOptions,
 } from '@system/applications/mixins';
-import { DescriptionItemData } from '@src/system/data/item/mixins/description';
-import { SYSTEM_ID } from '@src/system/constants';
 
 const { ActiveEffectConfig } = foundry.applications.sheets;
 
@@ -44,6 +36,7 @@ export class BaseActiveEffectConfig extends DragDropApplicationMixin(
         form: {
             handler: this.onFormEvent,
             submitOnChange: true,
+            closeOnSubmit: false,
         },
         actions: {},
         dragDrop: [
@@ -161,28 +154,6 @@ export class BaseActiveEffectConfig extends DragDropApplicationMixin(
                     label: _loc(`EFFECT.SHOW_ICON.${k.toLowerCase()}`),
                 }))
                 .reverse(),
-
-            // Duration
-            // start: await this._prepareStartContext(),
-            // hasDuration: typeof context.source.duration.value === "number",
-            // groups: {
-            //     time: _loc("EFFECT.DURATION.UNITS.GROUPS.time"),
-            //     combat: _loc("EFFECT.DURATION.UNITS.GROUPS.combat")
-            // },
-            // durationUnits = DURATION_UNITS.map(
-            // value => ({
-            //     value,
-            //     label: _loc(`EFFECT.DURATION.UNITS.${value}`),
-            //     group: TIME_DURATION_UNITS.includes(value) ? groups.time : groups.combat
-            // })
-            // );
-            // partContext.expiryEvents = Object.entries(ActiveEffect.EXPIRY_EVENTS)
-            // .map(([value, label]) => ({value, label: _loc(label)}))
-            // .sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang))
-            // .reduce((events, {value, label}) => {
-            //     events[value] = label;
-            //     return events;
-            // }, {});
 
             // Changes
             // fields: this.effect.system.schema.fields.changes.element.fields,
