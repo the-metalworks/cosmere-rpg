@@ -1,3 +1,18 @@
+### Patch 3.2.2
+<sup>2026-12-30</sup>
+
+Another quick hotfix to make Adversary skills editable again with the new visibility settings.
+
+#### 🛠️ Full Changelog
+
+🐛 **Bug Fixes**
+
+* Provided full context to configure-skills dialog so that adversary skills are editable
+
+<br>
+
+----
+
 ### Patch 3.2.1
 <sup>2026-12-23</sup>
 
