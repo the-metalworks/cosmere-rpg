@@ -55,8 +55,8 @@ export class ItemEffectsListComponent extends HandlebarsApplicationComponent<
                 disabled: this.params!.type === 'inactive',
                 duration:
                     this.params!.type === 'temporary'
-                        ? { rounds: 1 }
-                        : undefined,
+                        ? { value: 1, units: 'turns' }
+                        : null,
             },
             { parent: this.application.item },
         )) as ActiveEffect;

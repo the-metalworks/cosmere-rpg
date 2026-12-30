@@ -188,6 +188,16 @@ export class CosmereActiveEffect<
             }]`;
         }
 
+        // If this update is enabling the effect, set the start data now, so an effect's start data always is updated by enabling
+        if (data.disabled === false) {
+            data.start = CosmereActiveEffect.getEffectStart();
+        }
+
+        // If this update is disabling the effect, null the start data, since this effect hasn't been started
+        if (data.disabled === true) {
+            data.start = null;
+        }
+
         return await super._preUpdate(data, options, user);
     }
 
@@ -205,6 +215,26 @@ export class CosmereActiveEffect<
         ) {
             this._displayScrollingStatus(this.active);
         }
+    }
+
+    public static override applyChange(
+        targetDoc: ActiveEffect.ChangeTarget,
+        change: ActiveEffect.ChangeData,
+        options?: ActiveEffect.ApplyChangeOptions,
+    ) {
+        let newChange = change;
+        const effect = change.effect;
+        //If the target has rolldata, try applying effect to roll data
+        if (
+            'getRollData' in targetDoc &&
+            typeof targetDoc.getRollData === 'function'
+        ) {
+            newChange = tryApplyRollData(targetDoc, change);
+        }
+        if (effect?.isStackable) {
+            newChange.value = `( ${newChange.value as string} ) * ${effect.stacks}`;
+        }
+        return super.applyChange(targetDoc, newChange, options);
     }
 
     public override apply(
