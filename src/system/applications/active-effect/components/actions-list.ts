@@ -11,8 +11,9 @@ import {
 } from '../active-effect-config';
 
 // Constants
-import { SYSTEM_ID } from '@src/system/constants';
-import { TEMPLATES } from '@src/system/utils/templates';
+import { SYSTEM_ID } from '@system/constants';
+import { TEMPLATES } from '@system/utils/templates';
+import { attachActionVisibilityListeners } from '@system/applications/utils';
 
 export class EffectActionsListComponent extends HandlebarsApplicationComponent<
     // TODO: resolve typing issues
@@ -33,6 +34,9 @@ export class EffectActionsListComponent extends HandlebarsApplicationComponent<
         'view-action': this.onViewAction,
     };
     /* eslint-enable @typescript-eslint/unbound-method */
+    protected override _onAttachListeners(): void {
+        attachActionVisibilityListeners(this.element!, this.effect);
+    }
 
     /* --- Accessors --- */
 

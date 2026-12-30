@@ -13,6 +13,7 @@ import {
     ItemResource,
     WeaponType,
     DamageType,
+    ActionVisibilityType,
 } from '@system/types/cosmere';
 import { CosmereHooks } from '@system/types/hooks';
 import { AnyObject, EmptyObject, DeepPartial } from '@system/types/utils';
@@ -79,7 +80,7 @@ import { ResourcesItemMixin } from '@system/data/item/mixins/resources';
 
 // Sheet
 import { BaseItemSheet } from '@system/applications/item/base';
-import { CosmereActiveEffect } from '.';
+import { CosmereActiveEffect } from './active-effect';
 
 // Rolls
 import {
@@ -438,22 +439,39 @@ export class CosmereItem<
         return actionConfig !== false;
     }
 
+    public get isActionVisible(): boolean {
+        if (!this.isAction()) return false;
+
+        const parent = this.parent;
+
+        // If an action isn't embedded, ignore all visibility behaviors
+        if (
+            !(parent instanceof CosmereItem) &&
+            !(parent instanceof CosmereActiveEffect)
+        )
+            return true;
+        return CONFIG.COSMERE.action.visibilityTypes[
+            this.system.visibility as ActionVisibilityType
+        ].evaluate(this, parent);
+    }
+
     public get hasActions(): boolean {
         return this.actions.length > 0;
     }
 
-    /**
-     * Whether or not this item has actions that are currently usable for the character.
-     * Currently checks equipped state for equippable items.
-     */
-    public get hasUsableActions(): boolean {
-        return !this.isEquippable() || this.system.equipped
-            ? this.hasActions
-            : false;
-    }
-
     public get actions(): readonly ActionItem[] {
         return this.items.filter((item) => item.isAction());
+    }
+
+    /**
+     * Whether or not this item has actions that are currently visible on the character sheet.
+     */
+    public get hasVisibleActions(): boolean {
+        return this.visibleActions.length > 0;
+    }
+
+    public get visibleActions(): readonly ActionItem[] {
+        return this.actions.filter((action) => action.isActionVisible);
     }
 
     public get defaultAction(): ActionItem | null {

@@ -1,4 +1,4 @@
-import { ActionType } from '@system/types/cosmere';
+import { ActionType, ActionVisibilityType } from '@system/types/cosmere';
 // import { EmptyObject } from '@system/types/utils';
 
 // Fields
@@ -33,6 +33,24 @@ const SCHEMA = () => ({
     }),
     damage: new DamageField(),
     skillTest: new SkillTestField(),
+
+    // This field is only used on Embedded actions. It configures the conditions under which embedded actions
+    // will appear on the parent character sheet of an actor who owns said embedded actions.
+    visibility: new foundry.data.fields.StringField({
+        required: true,
+        nullable: false,
+        initial: ActionVisibilityType.Default,
+        choices: () =>
+            ({
+                ...Object.entries(CONFIG.COSMERE.action.visibilityTypes).reduce(
+                    (choices, [id, config]) => ({
+                        ...choices,
+                        [id]: config.label,
+                    }),
+                    {},
+                ),
+            }) as Record<ActionVisibilityType, string>,
+    }),
 });
 
 export class ActionItemDataModel extends DataModelMixin<ActionItemDataModel.Schema>(

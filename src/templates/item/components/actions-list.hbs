@@ -2,10 +2,14 @@
     <li class="item header">
         <section class="details">
             <div class="img"></div>
-            <span class="title">{{localize "COSMERE.Item.Sheet.ActionsList.Description"}}</span>
+            <span class="title">{{localize "COSMERE.Item.Sheet.ActionsList.Name"}}</span>
             <span class="subtitle wide">{{localize "COSMERE.Item.Sheet.ActionsList.Action"}}</span>
             <span class="subtitle extrawide">{{localize "COSMERE.Item.Sheet.ActionsList.Cost"}}</span>
             <span class="subtitle wide">{{localize "COSMERE.Item.Sheet.ActionsList.Resources"}}</span>
+            <span class="subtitle wide">{{localize "COSMERE.Item.Sheet.ActionsList.Visibility.Label"}}
+				<i class="info fa-regular fa-circle-question"
+					data-tooltip="{{localize "COSMERE.Item.Sheet.ActionsList.Visibility.Hint"}}"></i>
+            </span>
             <div class="controls icon active">
                 {{#if editable}}
                 <a data-action="create-action"
@@ -107,6 +111,16 @@
                     {{else}}
                         <span class="val none">—</span>
                     {{/if}}
+                </div>
+
+                <div class="detail wide">
+                    <select class="visibility-select"
+                        {{#if (or (not @root.editable) action.isEphemeral)}}
+                            disabled
+                        {{/if}}
+                    >
+                        {{selectOptions ctx.visibilityOptions selected=action.system.visibility localize=true}}
+                    </select>
                 </div>
 
                 {{!-- Controls --}}

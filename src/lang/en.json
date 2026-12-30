@@ -492,6 +492,29 @@
                 "Ancestry": {
                     "Label": "Ancestry Identifier",
                     "Hint": "Identifier of the Ancenstry this action belongs to. (e.g. \"human\")"
+                },
+                "VisibilityType": {
+                    "Default": {
+                        "label": "Default"
+                    },
+                    "Always": {
+                        "label": "Always"
+                    },
+                    "Never": {
+                        "label": "Never"
+                    },
+                    "EffectActive": {
+                        "label": "Effect Active"
+                    },
+                    "EffectInactive": {
+                        "label": "Effect Inactive"
+                    },
+                    "Equipped": {
+                        "label": "Equipped"
+                    },
+                    "Unequipped": {
+                        "label": "Unequipped"
+                    }
                 }
             },
             "Goal": {
@@ -1330,6 +1353,7 @@
                 },
                 "ActionsList": {
                     "Description": "Description",
+                    "Name": "Name",
                     "Action": "Action",
                     "Cost": "Cost",
                     "Uses": "Uses",
@@ -1337,6 +1361,10 @@
                     "Edit": "Edit",
                     "Delete": "Remove",
                     "View": "View",
+                    "Visibility": {
+                        "Label": "Visibility",
+                        "Hint": "When will this action be visible on the character sheet of an actor who owns its parent?"
+                    },
                     "Resources": "Resources",
                     "NewAction": {
                         "Name": "New Action"

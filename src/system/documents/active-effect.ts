@@ -77,11 +77,14 @@ export class CosmereActiveEffect<
     }
 
     /**
-     * Whether or not this item has actions that are currently usable for the character.
-     * Currently checks whether the effect is active.
+     * Whether or not this item has actions that are currently visible on the character sheet.
      */
-    public get hasUsableActions(): boolean {
-        return this.active ? this.hasActions : false;
+    public get hasVisibleActions(): boolean {
+        return this.visibleActions.length > 0;
+    }
+
+    public get visibleActions(): readonly ActionItem[] {
+        return this.actions.filter((action) => action.isActionVisible);
     }
 
     public get actions(): readonly ActionItem[] {

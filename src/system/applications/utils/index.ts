@@ -1,5 +1,6 @@
 import { CosmereActor } from '@system/documents/actor';
 import { CosmereItem } from '@system/documents/item';
+import { CosmereActiveEffect } from '../../documents';
 
 export function getItemIdFromEvent(event: Event): string | undefined {
     if (!event.target && !event.currentTarget) return;
@@ -46,6 +47,31 @@ export async function getItemFromElement(
 
     // Find the item
     return foundry.utils.fromUuid<CosmereItem>(uuid);
+}
+
+export function attachActionVisibilityListeners(
+    element: HTMLElement,
+    parent: CosmereItem | CosmereActiveEffect,
+) {
+    const visibilitySelectElements: NodeListOf<HTMLSelectElement> =
+        element.querySelectorAll('select.visibility-select');
+    for (const el of visibilitySelectElements) {
+        el.addEventListener('change', async (event) => {
+            event.stopPropagation();
+
+            const actionUuid = getItemUuidFromEvent(event)!;
+            const action =
+                await foundry.utils.fromUuid<CosmereItem>(actionUuid);
+
+            if (el.disabled || action?.isEphemeral) return;
+
+            void action?.update({
+                system: {
+                    visibility: el.value,
+                },
+            });
+        });
+    }
 }
 
 export default {

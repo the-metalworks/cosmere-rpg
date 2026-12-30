@@ -8,8 +8,9 @@ import { HandlebarsApplicationComponent } from '@system/applications/component-s
 import { BaseItemSheet, BaseItemSheetRenderContext } from '../base';
 
 // Constants
-import { SYSTEM_ID } from '@src/system/constants';
-import { TEMPLATES } from '@src/system/utils/templates';
+import { SYSTEM_ID } from '@system/constants';
+import { TEMPLATES } from '@system/utils/templates';
+import { attachActionVisibilityListeners } from '@system/applications/utils';
 
 export class ItemActionsListComponent extends HandlebarsApplicationComponent<
     // TODO: resolve typing issues
@@ -30,6 +31,10 @@ export class ItemActionsListComponent extends HandlebarsApplicationComponent<
         'view-action': this.onViewAction,
     };
     /* eslint-enable @typescript-eslint/unbound-method */
+
+    protected override _onAttachListeners() {
+        attachActionVisibilityListeners(this.element!, this.item);
+    }
 
     /* --- Accessors --- */
 
@@ -59,8 +64,7 @@ export class ItemActionsListComponent extends HandlebarsApplicationComponent<
     private static onEditAction(this: ItemActionsListComponent, event: Event) {
         // Get id
         const id = $(event.target!).closest('.action[data-id]').data('id') as
-            | string
-            | undefined;
+            string | undefined;
         if (!id) return;
 
         // Get action
@@ -76,8 +80,7 @@ export class ItemActionsListComponent extends HandlebarsApplicationComponent<
     ) {
         // Get id
         const id = $(event.target!).closest('.action[data-id]').data('id') as
-            | string
-            | undefined;
+            string | undefined;
         if (!id) return;
 
         // Get action
@@ -90,8 +93,7 @@ export class ItemActionsListComponent extends HandlebarsApplicationComponent<
     private static onViewAction(this: ItemActionsListComponent, event: Event) {
         // Get id
         const id = $(event.target!).closest('.action[data-id]').data('id') as
-            | string
-            | undefined;
+            string | undefined;
         if (!id) return;
 
         // Get action

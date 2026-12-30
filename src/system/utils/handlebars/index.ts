@@ -13,6 +13,7 @@ import {
     TurnSpeed,
     ItemResourceRechargeType,
     ItemResource,
+    ActionVisibilityType,
 } from '@system/types/cosmere';
 
 import { CosmereActor } from '@system/documents/actor';
@@ -160,19 +161,11 @@ Handlebars.registerHelper(
 Handlebars.registerHelper('effect-duration', (effect: ActiveEffect) => {
     if (!effect.isTemporary) return '—';
 
-    const seconds = effect.duration.seconds;
-    const turns = effect.duration.turns;
-    const rounds = effect.duration.rounds;
+    const remaining = effect.duration.remaining;
+    const units = effect.duration.units;
 
-    if (seconds) return `${seconds}s`;
-    else {
-        return [
-            rounds ? `${rounds} ${game.i18n.localize('GENERIC.Rounds')}` : null,
-            turns ? `${turns} ${game.i18n.localize('GENERIC.Turns')}` : null,
-        ]
-            .filter((v) => !!v)
-            .join(', ');
-    }
+    const unitText = units === 'seconds' ? 's' : units;
+    return `${remaining} ${unitText}`;
 });
 
 Handlebars.registerHelper(
@@ -554,6 +547,18 @@ Handlebars.registerHelper(
             //         ),
             //     });
             // }
+
+            if (item.isAction() && item.parent) {
+                context.visibility = item.system.visibility;
+                context.visibilityOptions = Object.fromEntries(
+                    Object.entries(CONFIG.COSMERE.action.visibilityTypes)
+                        .filter(
+                            ([, config]) =>
+                                config.applicable?.(item.parent!) !== false,
+                        )
+                        .map(([id, config]) => [id, config.label]),
+                );
+            }
 
             return {
                 ...context,

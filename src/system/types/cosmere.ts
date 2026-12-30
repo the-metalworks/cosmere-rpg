@@ -245,6 +245,17 @@ export const enum EquipmentType {
     Basic = 'basic',
 }
 
+export const enum ActionVisibilityType {
+    Default = 'default',
+    Always = 'always',
+    Never = 'never',
+    EffectActive = 'effect-active',
+    EffectInactive = 'effect-inactive',
+    //TODO: "Effect about to end"?
+    Equipped = 'equipped',
+    Unequipped = 'unequipped',
+}
+
 export const enum ActionType {
     Basic = 'basic',
     Ancestry = 'ancestry',

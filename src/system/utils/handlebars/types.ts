@@ -112,4 +112,7 @@ export interface ItemContext {
         type: string;
         typeLabel: string;
     }>;
+
+    visibility: string;
+    visibilityOptions: Record<string, string>;
 }

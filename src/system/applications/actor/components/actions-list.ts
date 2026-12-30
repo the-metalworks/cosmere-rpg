@@ -371,18 +371,14 @@ export class ActorActionsListComponent extends ActorItemListComponent {
         // Get all activatable items (actions and items with actions)
         const activatableItems = Array.from(
             this.application.actor.items,
-        ).filter((item) => item.isAction() || item.hasUsableActions);
+        ).filter((item) => item.isAction() || item.hasVisibleActions);
 
         const actions = activatableItems.flatMap((item) =>
             item.isAction() ? [item] : item.actions,
         );
 
         for (const effect of this.application.actor.applicableEffects) {
-            if (effect.active) {
-                for (const effAction of effect.items) {
-                    activatableItems.push(effAction);
-                }
-            }
+            activatableItems.push(...effect.visibleActions);
         }
 
         // Ensure all actions have an expand state record
@@ -487,9 +483,9 @@ export class ActorActionsListComponent extends ActorItemListComponent {
                 const sectionActions = sectionItems.map((item) =>
                     item.isAction()
                         ? item
-                        : item.actions.length === 1
-                          ? item.actions[0]
-                          : ([item, item.actions] as [
+                        : item.visibleActions.length === 1
+                          ? item.visibleActions[0]
+                          : ([item, item.visibleActions] as [
                                 CosmereItem,
                                 ActionItem[],
                             ]),

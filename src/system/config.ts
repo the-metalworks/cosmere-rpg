@@ -38,6 +38,7 @@ import {
     MovementType,
     ImmunityType,
     ActorType,
+    ActionVisibilityType,
 } from './types/cosmere';
 import { AdvantageMode } from './types/roll';
 
@@ -1150,6 +1151,104 @@ const COSMERE: CosmereRPGConfig = {
             },
             [ActionCostType.Special]: {
                 label: 'COSMERE.Actor.ActionCosts.Special',
+            },
+        },
+        visibilityTypes: {
+            [ActionVisibilityType.Default]: {
+                label: 'COSMERE.Item.Action.VisibilityType.Default.label',
+                applicable: (parent) => {
+                    return true;
+                },
+                evaluate: (action, parent) => {
+                    if (parent instanceof CONFIG.ActiveEffect.documentClass) {
+                        return parent.active;
+                    } else if (parent instanceof CONFIG.Item.documentClass) {
+                        return !parent.isEquippable() || parent.system.equipped;
+                    }
+                    return true;
+                },
+            },
+            [ActionVisibilityType.Always]: {
+                label: 'COSMERE.Item.Action.VisibilityType.Always.label',
+                applicable: (parent) => {
+                    return true;
+                },
+                evaluate: (action, parent) => {
+                    return true;
+                },
+            },
+            [ActionVisibilityType.Never]: {
+                label: 'COSMERE.Item.Action.VisibilityType.Never.label',
+                applicable: (parent) => {
+                    return true;
+                },
+                evaluate: (action, parent) => {
+                    return false;
+                },
+            },
+            [ActionVisibilityType.EffectActive]: {
+                label: 'COSMERE.Item.Action.VisibilityType.EffectActive.label',
+                applicable: (parent) => {
+                    return parent instanceof CONFIG.ActiveEffect.documentClass;
+                },
+                evaluate: (action, parent) => {
+                    if (
+                        !(parent instanceof CONFIG.ActiveEffect.documentClass)
+                    ) {
+                        return true;
+                    }
+                    return parent.active;
+                },
+            },
+            [ActionVisibilityType.EffectInactive]: {
+                label: 'COSMERE.Item.Action.VisibilityType.EffectInactive.label',
+                applicable: (parent) => {
+                    return parent instanceof CONFIG.ActiveEffect.documentClass;
+                },
+                evaluate: (action, parent) => {
+                    if (
+                        !(parent instanceof CONFIG.ActiveEffect.documentClass)
+                    ) {
+                        return true;
+                    }
+                    return !parent.active;
+                },
+            },
+            [ActionVisibilityType.Equipped]: {
+                label: 'COSMERE.Item.Action.VisibilityType.Equipped.label',
+                applicable: (parent) => {
+                    return (
+                        parent instanceof CONFIG.Item.documentClass &&
+                        parent.isEquippable()
+                    );
+                },
+                evaluate: (action, parent) => {
+                    if (!(
+                        parent instanceof CONFIG.Item.documentClass &&
+                        parent.isEquippable()
+                    )) {
+                        return true;
+                    }
+                    return parent.system.equipped;
+                },
+            },
+            [ActionVisibilityType.Unequipped]: {
+                label: 'COSMERE.Item.Action.VisibilityType.Unequipped.label',
+                applicable: (parent) => {
+                    return (
+                        parent instanceof CONFIG.Item.documentClass &&
+                        parent.isEquippable()
+                    );
+                },
+                evaluate: (action, parent) => {
+                    if (!(
+                        parent instanceof CONFIG.Item.documentClass &&
+                        parent.isEquippable()
+                    )) {
+                        return true;
+                    }
+                    return !parent.system.equipped;
+                },
             },
         },
     },

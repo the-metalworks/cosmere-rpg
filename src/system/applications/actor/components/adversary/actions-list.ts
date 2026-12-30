@@ -31,12 +31,12 @@ export class AdversaryActionsListComponent extends ActorActionsListComponent {
         // Get all candidate items (actions, items with actions, and traits)
         const candidateItems = Array.from(this.application.actor.items).filter(
             (item) =>
-                item.isAction() || item.hasUsableActions || item.isTrait(),
+                item.isAction() || item.hasVisibleActions || item.isTrait(),
         );
 
         // Get all actions
         const actions = candidateItems.flatMap((item) =>
-            item.isAction() ? [item] : item.actions,
+            item.isAction() ? [item] : item.visibleActions,
         );
 
         // Ensure all items have an expand state record
@@ -186,7 +186,7 @@ export class AdversaryActionsListComponent extends ActorActionsListComponent {
         const sectionActions = sectionItems.map((item) =>
             item.isAction() || (allowNonActions && item.actions.length === 0)
                 ? item
-                : ([item, item.actions] as [CosmereItem, ActionItem[]]),
+                : ([item, item.visibleActions] as [CosmereItem, ActionItem[]]),
         );
 
         sectionActions.forEach((item) => {

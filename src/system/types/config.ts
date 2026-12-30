@@ -34,6 +34,7 @@ import {
     MovementType,
     ImmunityType,
     ActorType,
+    ActionVisibilityType,
 } from './cosmere';
 import { AdvantageMode } from './roll';
 import { Derived } from '../data/fields';
@@ -47,8 +48,12 @@ import {
     DynamicItemListSectionGenerator,
 } from './application/actor/components/item-list';
 
-import { CosmereItem } from '@system/documents/item';
-import { CosmereActor } from '../documents';
+import {
+    ActionItem,
+    CosmereItem,
+    CosmereActiveEffect,
+    CosmereActor,
+} from '@system/documents';
 
 export interface SizeConfig {
     label: string;
@@ -215,6 +220,17 @@ export interface ItemConsumeTypeConfig {
 
 export interface ItemResourceRechargeConfig {
     label: string;
+}
+
+export interface ActionVisibilityTypeConfig {
+    label: string;
+    evaluate: (
+        action: ActionItem,
+        parent: CosmereItem | CosmereActiveEffect | CosmereActor,
+    ) => boolean;
+    applicable?: (
+        parent: CosmereItem | CosmereActiveEffect | CosmereActor,
+    ) => boolean;
 }
 
 export interface ActionTypeConfig {
@@ -523,6 +539,10 @@ export interface CosmereRPGConfig {
     action: {
         types: Record<ActionType, ActionTypeConfig>;
         costs: Record<ActionCostType, ActionCostConfig>;
+        visibilityTypes: Record<
+            ActionVisibilityType,
+            ActionVisibilityTypeConfig
+        >;
     };
 
     attack: {
