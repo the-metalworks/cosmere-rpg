@@ -362,3 +362,12 @@ export const enum UnitSystem {
     Imperial = 'imperial',
     Metric = 'metric',
 }
+
+/**
+ * Configurable behaviors to be done on an ActiveEffect expiring
+ */
+
+export const enum OnExpiryAction {
+    Disable = 'disable',
+    Delete = 'delete',
+}

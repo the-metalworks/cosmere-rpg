@@ -5,21 +5,21 @@
         <span class="label">{{localize "EFFECT.FIELDS.start.time.label"}}</span>
         <div class="form-fields">{{start.time}}</div>
     </div>
-    {{#if start.combat}}
+    {{#if (and start.combat start.combatant)}}
     <div class="form-group">
         <span class="label">{{localize "DOCUMENT.Combat"}}</span>
         <div class="form-fields">
-            {{localize "EFFECT.START.Combat" round=start.round turn=start.turn}}
-        </div>
-    </div>
-    {{#if start.combatant}}
-    <div class="form-group">
-        <span class="label">{{localize "DOCUMENT.Combatant"}}</span>
-        <div class="form-fields">
-            {{localize "EFFECT.START.Combatant" combatant=start.combatantName initiative=start.combatantInitiative}}
+            {{localize "COSMERE.Effect.Start.Combat" round=start.round combatant=start.combatantName}}
         </div>
     </div>
     {{/if}}
+    {{#if hasDuration}}
+    <div class="form-group">
+        <span class="label">{{localize "COSMERE.Effect.Remaining.Label"}}</span>
+        <div class="form-fields">
+            {{localize "COSMERE.Effect.Remaining.Duration" value=durationRemaining unit=currentDurationUnitLabel}}
+        </div>
+    </div>
     {{/if}}
 </fieldset>
 {{/if}}
@@ -39,4 +39,12 @@
     </div>
     {{formGroup fields.duration.fields.expiry choices=expiryEvents value=source.duration.expiry rootId=rootId}}
 </fieldset>
+{{#if hasDuration}}
+<fieldset class="on-expiration-action">
+    <legend>{{localize "COSMERE.Effect.OnExpiryAction.Header"}}</legend>
+    <div class="form-group">
+        {{formGroup systemFields.onExpiryAction choices=onExpiryActions value=source.system.onExpiryAction rootId=rootId}}
+    </div>
+</fieldset>
+    {{/if}}
 {{!-- TODO: Add slot for "Continuation Action" --}}

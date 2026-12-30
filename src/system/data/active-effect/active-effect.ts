@@ -1,3 +1,4 @@
+import { OnExpiryAction } from '@system/types/cosmere';
 import { DataSchema } from '../types';
 
 const SCHEMA = () => ({
@@ -10,6 +11,12 @@ const SCHEMA = () => ({
         required: false,
         nullable: true,
         min: 0,
+    }),
+    onExpiryAction: new foundry.data.fields.StringField({
+        required: true,
+        blank: false,
+        initial: OnExpiryAction.Disable,
+        choices: [OnExpiryAction.Delete, OnExpiryAction.Disable],
     }),
 });
 

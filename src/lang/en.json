@@ -1736,6 +1736,20 @@
                     }
                 }
             }
+        },
+        "Effect": {
+            "Start": {
+                "Combat": "Round {round}, {combatant}'s turn"
+            },
+            "Remaining": {
+                "Label": "Effect Duration Remaining",
+                "Duration": "{value} {unit}"
+            },
+            "OnExpiryAction": {
+                "Header": "On Expiration",
+                "disable": "Disable Effect",
+                "delete": "Delete Effect"
+            }
         }
     },
     "DICE": {

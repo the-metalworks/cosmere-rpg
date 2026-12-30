@@ -1,4 +1,4 @@
-import { ItemType } from '@system/types/cosmere';
+import { ItemType, OnExpiryAction } from '@system/types/cosmere';
 
 // Documents
 import { CosmereActiveEffect } from '@system/documents';
@@ -76,6 +76,10 @@ export class EffectDurationComponent extends HandlebarsApplicationComponent<
             ...context,
             start: this._prepareStartContext(),
             hasDuration: typeof context.source.duration.value === 'number',
+            durationRemaining: context.effect.duration.remaining,
+            currentDurationUnitLabel: _loc(
+                `EFFECT.DURATION.UNITS.${context.effect.duration.units}`,
+            ),
             durationUnits: CONST.ACTIVE_EFFECT_DURATION_UNITS.map((value) => ({
                 value,
                 label: _loc(`EFFECT.DURATION.UNITS.${value}`),
@@ -84,11 +88,20 @@ export class EffectDurationComponent extends HandlebarsApplicationComponent<
                     : groups.combat,
             })),
             expiryEvents: Object.entries(ActiveEffect.EXPIRY_EVENTS)
-                .map(([value, label]) => ({ value, label: _loc(label) }))
+                .map(([value, label]) => ({ value, label: _loc(label!) }))
                 .sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang))
                 .reduce((events, { value, label }) => {
                     events[value] = label;
                     return events;
+                }, {}),
+            onExpiryActions: [OnExpiryAction.Disable, OnExpiryAction.Delete]
+                .map((value) => ({
+                    value,
+                    label: _loc(`COSMERE.Effect.OnExpiryAction.${value}`),
+                }))
+                .reduce((actions, { value, label }) => {
+                    actions[value] = label;
+                    return actions;
                 }, {}),
         });
     }

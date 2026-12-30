@@ -1,10 +1,10 @@
 import { ActionItem, CosmereActor, CosmereItem } from '@system/documents';
 
-import { ItemType, Status } from '@system/types/cosmere';
+import { ItemType, OnExpiryAction, Status } from '@system/types/cosmere';
 
 // Utils
 import { tryApplyRollData } from '@system/utils/changes';
-import { EmbeddedDocumentsConfig } from './embed-config/types';
+import { SYSTEM_ID } from '../constants';
 
 export class CosmereActiveEffect<
     out SubType extends ActiveEffect.SubType = ActiveEffect.SubType,
@@ -188,6 +188,23 @@ export class CosmereActiveEffect<
             }]`;
         }
 
+        // Handle effect expiration
+        if (data.duration?.expired) {
+            data.disabled = true;
+            if (this.system.onExpiryAction === OnExpiryAction.Delete) {
+                data = foundry.utils.mergeObject(data, {
+                    flags: {
+                        [SYSTEM_ID]: {
+                            deleteAfterNextUpdate: true,
+                        },
+                    },
+                });
+                /* TODO: ActiveEffectRegistry tries to update documents en-masse in a way that isn't
+                 * currently working with system embedded documents, so this disable doesn't work.
+                 */
+            }
+        }
+
         // If this update is enabling the effect, set the start data now, so an effect's start data always is updated by enabling
         if (data.disabled === false) {
             data.start = CosmereActiveEffect.getEffectStart();
@@ -214,6 +231,18 @@ export class CosmereActiveEffect<
             this.isStackable
         ) {
             this._displayScrollingStatus(this.active);
+        }
+
+        // If the effect is expired and marked for deletion, delete it
+        if (
+            game.user.isActiveGM &&
+            changed.duration?.expired &&
+            this.getFlag(SYSTEM_ID, 'deleteAfterNextUpdate')
+        ) {
+            void this.delete();
+            /* TODO: ActiveEffectRegistry tries to update documents en-masse in a way that isn't
+             * currently working with system embedded documents, so this disable doesn't work.
+             */
         }
     }
 
@@ -260,5 +289,13 @@ declare module '@league-of-foundry-developers/foundry-vtt-types/configuration' {
 
     interface ConfiguredActiveEffect<SubType extends ActiveEffect.SubType> {
         document: CosmereActiveEffect<SubType>;
+    }
+
+    interface FlagConfig {
+        ActiveEffect: {
+            [SYSTEM_ID]: {
+                deleteAfterNextUpdate: boolean;
+            };
+        };
     }
 }
