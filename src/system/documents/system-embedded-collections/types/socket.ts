@@ -26,7 +26,7 @@ export interface SocketResponse extends Omit<
     action: foundry.abstract.DatabaseBackend.DatabaseAction;
     broadcast?: boolean;
     operation: Omit<
-        foundry.abstract.DatabaseBackend.DatabaseAction,
+        foundry.abstract.DatabaseBackend.DatabaseOperation,
         'data' | 'updates' | 'ids'
     > & {
         id: string;
