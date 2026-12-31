@@ -172,7 +172,7 @@ async function transformCRUDRequest(
             return inRequest;
         }
     } else {
-        await queueRequestFor(hierarchy.host.uuid);
+        await queueRequestFor(hierarchy.host.uuid!);
 
         const update = resolveUpdate(inRequest, hierarchy);
 
@@ -470,7 +470,7 @@ function transformAdventureUpdateRequest(
  * Utility function to inject common metadata into transformed requests
  */
 function transformRequestCommon<
-    DatabaseAction extends foundry.abstract.types.DatabaseAction,
+    DatabaseAction extends foundry.abstract.DatabaseBackend.DatabaseAction,
 >(inRequest: DocumentSocketRequest<DatabaseAction>) {
     return foundry.utils.mergeObject(
         inRequest,
@@ -484,7 +484,7 @@ function transformRequestCommon<
             },
         },
         { inplace: false },
-    ) as DocumentSocketRequest<DatabaseAction>;
+    ) as unknown as DocumentSocketRequest<DatabaseAction>;
 }
 
 /* --- Transforms - Response --- */

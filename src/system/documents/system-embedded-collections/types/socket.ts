@@ -1,3 +1,5 @@
+import { AnyMutableObject } from '@league-of-foundry-developers/foundry-vtt-types/utils';
+
 export type DatabaseCRUDAction = Exclude<
     foundry.abstract.DatabaseBackend.DatabaseAction,
     'get'
@@ -45,6 +47,7 @@ export interface SocketResponse extends Omit<
         isHierarchical?: boolean;
     };
     type: foundry.abstract.Document.Type;
+    result: AnyMutableObject[] | string[];
 }
 
 export interface SocketResponseBatch extends Omit<
