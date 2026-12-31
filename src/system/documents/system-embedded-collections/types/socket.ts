@@ -1,11 +1,11 @@
 export type DatabaseCRUDAction = Exclude<
-    foundry.abstract.types.DatabaseAction,
+    foundry.abstract.DatabaseBackend.DatabaseAction,
     'get'
 >;
 
 export interface DocumentSocketRequest<
-    DatabaseAction extends
-        foundry.abstract.types.DatabaseAction = foundry.abstract.types.DatabaseAction,
+    DatabaseAction extends foundry.abstract.DatabaseBackend.DatabaseAction =
+        foundry.abstract.DatabaseBackend.DatabaseAction,
 > extends foundry.abstract.types.DocumentSocketRequest<DatabaseAction> {
     type: foundry.abstract.Document.Type;
     operation: foundry.abstract.types.DocumentSocketRequest<DatabaseAction>['operation'] & {
@@ -17,16 +17,18 @@ export interface DocumentSocketRequest<
     };
 }
 
-export interface SocketResponse
-    extends Omit<foundry.helpers.SocketInterface.SocketResponse, 'request'> {
-    action: foundry.abstract.types.DatabaseAction;
+export interface SocketResponse extends Omit<
+    foundry.helpers.SocketInterface.SocketResponse,
+    'request'
+> {
+    action: foundry.abstract.DatabaseBackend.DatabaseAction;
     broadcast?: boolean;
     operation: Omit<
-        foundry.abstract.types.DatabaseOperation,
+        foundry.abstract.DatabaseBackend.DatabaseAction,
         'data' | 'updates' | 'ids'
     > & {
         id: string;
-        action: foundry.abstract.types.DatabaseAction;
+        action: foundry.abstract.DatabaseBackend.DatabaseAction;
         modifiedTime: number;
         render?: boolean;
         renderSheet?: boolean;
@@ -43,4 +45,11 @@ export interface SocketResponse
         isHierarchical?: boolean;
     };
     type: foundry.abstract.Document.Type;
+}
+
+export interface SocketResponseBatch extends Omit<
+    foundry.helpers.SocketInterface.SocketResponse,
+    'request'
+> {
+    results: SocketResponse[];
 }

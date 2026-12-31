@@ -8,7 +8,11 @@ import {
 
 // Types
 import type { AnyMutableObject } from '@system/types/utils';
-import type { SocketResponse, DocumentSocketRequest } from './types/socket';
+import type {
+    SocketResponse,
+    DocumentSocketRequest,
+    SocketResponseBatch,
+} from './types/socket';
 
 const logger = new Logger('systemEmbeddedCollections');
 
@@ -43,6 +47,46 @@ const EMIT_EVENT_PATCHES = {
                 transformed: foundry.utils.deepClone(transformedResponse),
             });
             callback(transformedResponse);
+        });
+
+        return true;
+    },
+    /**
+     * Patches the emit call for the `modifyDocumentBatch` event to transform requests
+     * related to system embedded collections
+     */
+    modifyDocumentBatch: async (
+        args: any[],
+        emit: (...args: any[]) => io.Socket,
+    ): Promise<void | boolean> => {
+        if (args.length !== 2) return;
+
+        const requestArray: DocumentSocketRequest[] = args[0];
+        const callback: (responseArray: SocketResponseBatch) => void = args[1];
+        const transformedRequestArray = [];
+
+        for (const request of requestArray) {
+            transformedRequestArray.push(await transformRequest(request));
+        }
+
+        logger.debug('Intercepted batch emit call - request array', {
+            raw: foundry.utils.deepClone(requestArray),
+            transformed: foundry.utils.deepClone(transformedRequestArray),
+        });
+
+        emit(transformedRequestArray, (response: SocketResponseBatch) => {
+            const transformed: SocketResponseBatch = {
+                results: [],
+            };
+            for (const result of response.results) {
+                transformed.results.push(transformResponse(result));
+            }
+
+            logger.debug('Intercepted emit call - response array', {
+                raw: foundry.utils.deepClone(response),
+                transformed: foundry.utils.deepClone(transformed),
+            });
+            callback(transformed);
         });
 
         return true;
@@ -103,6 +147,36 @@ const ON_EVENT_PATCHES = {
 
         logger.debug(
             'Intercepted modifyDocument event - transformed',
+            foundry.utils.deepClone(transformedResponse),
+        );
+
+        // Transform response
+        return [transformedResponse];
+    },
+
+    /**
+     * Patches listeners for the `modifyDocumentBatch` event to transform responses
+     * for system embedded collections
+     */
+    modifyDocumentBatch: (args: any[]): void | any[] => {
+        const response: SocketResponseBatch = args[0];
+
+        const responseClone = foundry.utils.deepClone(response);
+        logger.debug(
+            'Intercepted modifyDocumentBatch event - raw',
+            responseClone,
+        );
+
+        const transformedResponse: SocketResponseBatch = {
+            results: [],
+        };
+
+        for (const result of responseClone.results) {
+            transformedResponse.results.push(transformResponse(result));
+        }
+
+        logger.debug(
+            'Intercepted modifyDocumentBatch event - transformed',
             foundry.utils.deepClone(transformedResponse),
         );
 
