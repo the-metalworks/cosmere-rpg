@@ -586,7 +586,7 @@ export class CosmereItem<
     /**
      * Returns a list of all effects which match the supplied type
      */
-    public getEffectsOfType(type: EffectListType): CosmereActiveEffect[] {
+    public getEffectsOfType(type: EffectListType): ActiveEffect.Stored[] {
         switch (type) {
             case EffectListType.Inactive:
                 return this.inactiveEffects;
@@ -602,7 +602,7 @@ export class CosmereItem<
     /**
      * Returns a list of all non-temporary effects which are active
      */
-    public get passiveEffects(): CosmereActiveEffect[] {
+    public get passiveEffects(): ActiveEffect.Stored[] {
         return this.hasEffects
             ? this.allEffects.filter(
                   (effect) => effect.active && !effect.isTemporary,
@@ -613,7 +613,7 @@ export class CosmereItem<
     /**
      * Returns a list of all effects which are inactive
      */
-    public get inactiveEffects(): CosmereActiveEffect[] {
+    public get inactiveEffects(): ActiveEffect.Stored[] {
         return this.hasEffects
             ? this.allEffects.filter((effect) => !effect.active)
             : [];
@@ -622,7 +622,7 @@ export class CosmereItem<
     /**
      * Returns a list of all temporary effects which are active
      */
-    public get temporaryEffects(): CosmereActiveEffect[] {
+    public get temporaryEffects(): ActiveEffect.Stored[] {
         return this.hasEffects
             ? this.allEffects.filter(
                   (effect) => effect.active && effect.isTemporary,

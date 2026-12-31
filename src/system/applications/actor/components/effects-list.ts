@@ -69,6 +69,10 @@ export class ActorEffectsListComponent extends ActorItemListComponent {
         // Toggle active
         void effect.update({
             disabled: !effect.disabled,
+            duration: {
+                // Always clear out "Expired" status here, because if the user is toggling it manually, they are expecting the duration to be reset
+                expired: false,
+            },
         });
     }
 
@@ -107,11 +111,13 @@ export class ActorEffectsListComponent extends ActorItemListComponent {
                 a.name.toLocaleLowerCase().compare(b.name.toLocaleLowerCase()),
             );
 
+        const effects = await this.prepareItems(params, context, items);
+
         // Set context
         return {
             ...context,
             effectsTitle: TITLE_MAP[params.type],
-            effects: await this.prepareItems(params, context, items),
+            effects,
             expanded: this.state,
             itemState: this.itemState,
             itemData: this.itemData,
@@ -157,14 +163,13 @@ export class ActorEffectsListComponent extends ActorItemListComponent {
                     );
 
                 for (const effect of effects) {
-                    this.itemState[effect.id!] = { expanded: false };
-                    this.itemData[effect.id!] = {
+                    this.itemState[effect.id] = { expanded: false };
+                    this.itemData[effect.id] = {
                         descriptionHTML:
                             await foundry.applications.ux.TextEditor.implementation.enrichHTML(
                                 effect.description,
                                 {
-                                    relativeTo:
-                                        item,
+                                    relativeTo: item,
                                 },
                             ),
                         isEffectsContainer: false,
@@ -244,9 +249,7 @@ export class ActorEffectsListComponent extends ActorItemListComponent {
         const actor = this.application.actor;
 
         const effect = actor.getEmbeddedDocumentFromUuid(uuid) as
-            | CosmereActiveEffect
-            | EffectsContainerItem
-            | null;
+            CosmereActiveEffect | EffectsContainerItem | null;
         return effect;
     }
 }
