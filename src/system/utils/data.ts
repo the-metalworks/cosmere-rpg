@@ -205,15 +205,20 @@ export function addDocumentToCollection(
     );
 
     // Manually update collection with document.
-    const collection = compendium ?? getCollectionForDocumentType(documentType);
-    (collection as Collection<CosmereDocument>).set(id, documentToAdd);
+    if (compendium) {
+        (compendium as Collection<CosmereDocument>).set(id, documentToAdd);
 
-    // Stop tracking this id as invalid.
-    // This is mostly just to clean up the warning
-    // at the bottom of the sidebar.
-    (
-        collection as InvalidCollection<CosmereDocument>
-    ).invalidDocumentIds.delete(id);
+        // Stop tracking this id as invalid.
+        compendium.invalidDocumentIds.delete(id);
+    } else {
+        const collection = getCollectionForDocumentType(
+            documentType,
+        ) as InvalidCollection<CosmereDocument>;
+        collection.set(id, documentToAdd);
+
+        // Stop tracking this id as invalid.
+        collection.invalidDocumentIds.delete(id);
+    }
 }
 
 /**
