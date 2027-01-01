@@ -13,11 +13,13 @@ import { BaseItemSheet, BaseItemSheetRenderContext } from '../base';
 import { SYSTEM_ID } from '@src/system/constants';
 import { TEMPLATES } from '@src/system/utils/templates';
 
-export class ItemEventRulesListComponent extends HandlebarsApplicationComponent<// typeof BaseItemSheet
-// TODO: Resolve typing issues
-// NOTE: Use any as workaround for foundry-vtt-types issues
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-any> {
+export class ItemEventRulesListComponent extends HandlebarsApplicationComponent<
+    // typeof BaseItemSheet
+    // TODO: Resolve typing issues
+    // NOTE: Use any as workaround for foundry-vtt-types issues
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    any
+> {
     static TEMPLATE = `${TEMPLATES.DIRECTORY}${TEMPLATES.ITEM_EVENT_RULES_LIST}`;
 
     /**
@@ -69,8 +71,7 @@ any> {
     private static onEditRule(this: ItemEventRulesListComponent, event: Event) {
         // Get id
         const id = $(event.target!).closest('.rule[data-id]').data('id') as
-            | string
-            | undefined;
+            string | undefined;
         if (!id) return;
 
         // Get the rule
@@ -87,8 +88,7 @@ any> {
     ) {
         // Get id
         const id = $(event.target!).closest('.rule[data-id]').data('id') as
-            | string
-            | undefined;
+            string | undefined;
         if (!id) return;
 
         // Get the rule
@@ -106,13 +106,13 @@ any> {
     ) {
         // Get id
         const id = $(event.target!).closest('.rule[data-id]').data('id') as
-            | string
-            | undefined;
+            string | undefined;
         if (!id) return;
 
         // Delete the rule
         void this.item.update({
-            [`system.events.-=${id}`]: null,
+            [`system.events.${id}`]:
+                new foundry.data.operators.ForcedDeletion(),
         });
     }
 
