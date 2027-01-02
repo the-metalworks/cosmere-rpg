@@ -171,7 +171,7 @@ class _Item<
 }
 
 export class CosmereItem<
-    T extends
+    const T extends
         foundry.abstract.TypeDataModel.Any = foundry.abstract.TypeDataModel.Any,
 > extends _Item<T> {
     static metadata = Object.freeze(

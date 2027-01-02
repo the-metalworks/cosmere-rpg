@@ -66,9 +66,11 @@ export class MultiValueSelectComponent extends HandlebarsApplicationComponent<
     /* --- Accessors --- */
 
     public get element():
-        (HTMLElement & { name?: string; value: string[] }) | undefined {
+        | (HTMLElement & { name?: string; value: string[] })
+        | undefined {
         return super.element as unknown as
-            (HTMLElement & { name?: string; value: string[] }) | undefined;
+            | (HTMLElement & { name?: string; value: string[] })
+            | undefined;
     }
 
     public get readonly() {

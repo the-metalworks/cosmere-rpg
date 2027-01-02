@@ -243,7 +243,9 @@ export class ActorEffectsListComponent extends ActorItemListComponent {
         const actor = this.application.actor;
 
         const effect = actor.getEmbeddedDocumentFromUuid(uuid) as
-            CosmereActiveEffect | EffectsContainerItem | null;
+            | CosmereActiveEffect
+            | EffectsContainerItem
+            | null;
         return effect;
     }
 }

@@ -1,17 +1,28 @@
-### Patch 3.2.0
-<sup>2026-MM-DD</sup>
+### Patch 3.2.2
+<sup>2026-12-30</sup>
 
-Placeholder
+Another quick hotfix to make Adversary skills editable again with the new visibility settings.
 
 #### 🛠️ Full Changelog
 
-📝 **Features**
+🐛 **Bug Fixes**
 
-* Placeholder
+* Provided full context to configure-skills dialog so that adversary skills are editable
+
+<br>
+
+----
+
+### Patch 3.2.1
+<sup>2026-12-23</sup>
+
+Quick hotfix for the latest system version to fix the Apply Damage buttons on chat cards.
+
+#### 🛠️ Full Changelog
 
 🐛 **Bug Fixes**
 
-* Placeholder
+* Fixed "Apply Damage" button setting storing data incorrectly, leading to "Apply Damage" buttons not working
 
 <br>
 

@@ -249,12 +249,14 @@ export function getApplyTargets(): Set<Token.Implementation> {
         SETTINGS.APPLY_BUTTONS_TO,
     );
 
+    const applyToBoth =
+        setting === TargetingOptions.SelectedAndTargeted ||
+        setting === TargetingOptions.PrioritiseSelected ||
+        setting === TargetingOptions.PrioritiseTargeted;
     const applyToTargeted =
-        setting === TargetingOptions.TargetedOnly ||
-        setting >= TargetingOptions.SelectedAndTargeted;
+        setting === TargetingOptions.TargetedOnly || applyToBoth;
     const applyToSelected =
-        setting === TargetingOptions.SelectedOnly ||
-        setting >= TargetingOptions.SelectedAndTargeted;
+        setting === TargetingOptions.SelectedOnly || applyToBoth;
     const prioritiseTargeted = setting === TargetingOptions.PrioritiseTargeted;
     const prioritiseSelected = setting === TargetingOptions.PrioritiseSelected;
 

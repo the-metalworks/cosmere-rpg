@@ -43,7 +43,8 @@ interface EditExpertisesDialogCommonConfig {
     maxExpertises?: number;
 }
 
-interface EditExpertisesDialogActorConfig extends EditExpertisesDialogCommonConfig {
+interface EditExpertisesDialogActorConfig
+    extends EditExpertisesDialogCommonConfig {
     /**
      * The actor to edit the expertises for.
      */
@@ -58,7 +59,8 @@ interface EditExpertisesDialogActorConfig extends EditExpertisesDialogCommonConf
     liveUpdate?: boolean;
 }
 
-interface EditExpertisesDialogDocumentConfig extends EditExpertisesDialogCommonConfig {
+interface EditExpertisesDialogDocumentConfig
+    extends EditExpertisesDialogCommonConfig {
     /**
      * The document to edit the expertises for.
      */
@@ -78,7 +80,8 @@ interface EditExpertisesDialogDocumentConfig extends EditExpertisesDialogCommonC
     liveUpdate?: boolean;
 }
 
-interface EditExpertisesDialogDataConfig extends EditExpertisesDialogCommonConfig {
+interface EditExpertisesDialogDataConfig
+    extends EditExpertisesDialogCommonConfig {
     /**
      * The data to edit the expertises for.
      */

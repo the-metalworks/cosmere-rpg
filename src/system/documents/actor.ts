@@ -15,6 +15,8 @@ import {
     ChatMessageType,
 } from '@system/types/cosmere';
 import { TalentTree } from '@system/types/item';
+import { AnyObject } from '@system/types/utils';
+
 import {
     CosmereItem,
     AncestryItem,
@@ -952,7 +954,14 @@ export class CosmereActor<
             targets: getTargetDescriptors(),
         } as CosmereRollData;
 
-        return data;
+        const registeredData = this.getRegisteredRollData(data);
+
+        return foundry.utils.mergeObject(data, registeredData, {
+            insertKeys: true,
+            insertValues: true,
+            overwrite: true,
+            recursive: true,
+        }) as CosmereRollData;
     }
 
     private _getScalarRollData() {
@@ -1459,128 +1468,39 @@ export class CosmereActor<
         Hooks.callAll(HOOKS.REST, this, RestType.Long);
     }
 
-    // public getRollData(): CosmereActorRollData<SubType> {
-    //     const tokens = this.getActiveTokens();
-    //     const data = {
-    //         ...(super.getRollData() as ActorRollData<SubType>),
-
-    //         name: this.name,
-
-    //         // Attributes shorthand
-    //         attributes: (
-    //             Object.keys(CONFIG.COSMERE.attributes) as Attribute[]
-    //         ).reduce(
-    //             (data, attrId) => ({
-    //                 ...data,
-    //                 [attrId]: this.system.attributes[attrId].value,
-    //             }),
-    //             {} as Record<Attribute, number>,
-    //         ),
-
-    //         // Skills
-    //         skills: (
-    //             Object.keys(CONFIG.COSMERE.skills) as Skill[]
-    //         ).reduce(
-    //             (data, skillId) => ({
-    //                 ...data,
-    //                 [skillId]: {
-    //                     rank: this.system.skills[skillId].rank,
-    //                     mod: this.system.skills[skillId].mod.value,
-    //                 },
-    //             }),
-    //             {} as Record<Skill, { rank: number; mod: number }>,
-    //         ),
-
-    //         // Scalars
-    //         scalar: {
-    //             damage: {
-    //                 unarmed: this.getFormulaFromScalarAttribute(
-    //                     Attribute.Strength,
-    //                     CONFIG.COSMERE.scaling.damage.unarmed.strength,
-    //                 ),
-    //             },
-    //             power: {
-    //                 ...this.powers.reduce(
-    //                     (scaling, power) => {
-    //                         // Get the power skill id
-    //                         const skillId = power.system.skill;
-    //                         if (!skillId) return scaling;
-
-    //                         // Get the skill
-    //                         const skill = this.system.skills[skillId];
-    //                         if (!skill?.unlocked) return scaling;
-
-    //                         // Add scaling
-    //                         scaling[power.system.id] = {
-    //                             die: this.getFormulaFromScalar(
-    //                                 skill.rank,
-    //                                 CONFIG.COSMERE.scaling.power.die.ranks,
-    //                             ),
-    //                             'effect-size': this.getFormulaFromScalar(
-    //                                 skill.rank,
-    //                                 CONFIG.COSMERE.scaling.power.effectSize
-    //                                     .ranks,
-    //                             ),
-    //                         };
-
-    //                         return scaling;
-    //                     },
-    //                     {} as Record<
-    //                         string,
-    //                         { die: string; 'effect-size': Size }
-    //                     >,
-    //                 ),
-    //             },
-    //         },
-
-    //         token: tokens.length > 0 ? { name: tokens[0]?.name } : undefined,
-
-    //         // Hook data
-    //         source: this,
-    //     };
-
-    //     const registeredData = this.getRegisteredRollData(data) as Record<
-    //         string,
-    //         unknown
-    //     >;
-
-    //     return foundry.utils.mergeObject(data, registeredData, {
-    //         insertKeys: true,
-    //         insertValues: true,
-    //         overwrite: true,
-    //         recursive: true,
-    //     }) as CosmereActorRollData<SubType>;
-    // }
-
     /**
-     * Utility Function to determine a formula value based on a scalar plot of an attribute value
+     * Utility Function to grab all registered roll data and add it to the rollData object
      */
-    // public getRegisteredRollData(
-    //     initialRollData: CosmereActorRollData<SubType>,
-    // ): AnyObject {
-    //     const registeredData: AnyObject = {};
-    //     for (const key in CONFIG.COSMERE.rollData) {
-    //         const rollData = CONFIG.COSMERE.rollData[key];
+    public getRegisteredRollData(initialRollData: CosmereRollData): AnyObject {
+        const registeredData: AnyObject = {};
+        for (const key in CONFIG.COSMERE.rollData) {
+            const rollData = CONFIG.COSMERE.rollData[key];
 
-    //         if (!rollData.types.includes(this.type)) {
-    //             continue;
-    //         }
+            if (!rollData.types.includes(this.type)) {
+                continue;
+            }
 
-    //         const originalData = foundry.utils.getProperty(
-    //             initialRollData,
-    //             key,
-    //         ) as object | string | number | undefined;
-    //         if (!rollData.override && originalData && originalData !== 0) {
-    //             continue;
-    //         }
+            const originalData = foundry.utils.getProperty(
+                initialRollData,
+                key,
+            ) as object | string | number | undefined;
+            if (!rollData.override && originalData && originalData !== 0) {
+                continue;
+            }
 
-    //         const value = this.parseRollData(rollData.data);
+            const value = rollData.data(this);
 
-    //         foundry.utils.setProperty(registeredData, key, value);
-    //     }
+            if (['string', 'number', 'object'].includes(typeof value)) {
+                foundry.utils.setProperty(registeredData, key, value);
+            } else {
+                console.error(
+                    `Discarding entry to ${key}: Registered data must be a string, number, or a parsable object.`,
+                );
+            }
+        }
 
-    //     return registeredData;
-    // }
+        return registeredData;
+    }
 
     public getEnricherData() {
         const actor = this.getRollData();

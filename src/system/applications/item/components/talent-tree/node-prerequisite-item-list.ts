@@ -104,7 +104,11 @@ export class NodePrerequisiteItemListComponent extends DragDropComponentMixin(
 
         // Get document
         const item = (await fromUuid(data.uuid))! as unknown as
-            AncestryItem | CultureItem | GoalItem | PowerItem | TalentItem;
+            | AncestryItem
+            | CultureItem
+            | GoalItem
+            | PowerItem
+            | TalentItem;
 
         // Check if document is the correct type for the prerequisite rule
         switch (this.params?.type) {

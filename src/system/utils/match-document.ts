@@ -101,8 +101,7 @@ interface BaseMatchDocumentParams {
 }
 
 interface MatchDocumentBasicParams
-    extends
-        BaseMatchDocumentParams,
+    extends BaseMatchDocumentParams,
         Omit<MatchDocumentStepParams, 'relativeTo'> {}
 
 interface MatchDocumentWithStepsParams extends BaseMatchDocumentParams {
@@ -113,7 +112,8 @@ interface MatchDocumentWithStepsParams extends BaseMatchDocumentParams {
 }
 
 type MatchDocumentParams =
-    MatchDocumentBasicParams | MatchDocumentWithStepsParams;
+    | MatchDocumentBasicParams
+    | MatchDocumentWithStepsParams;
 
 export function matchDocuments(
     params: MatchDocumentParams,

@@ -39,7 +39,8 @@ interface ActionListSectionData extends ItemListSection {
     itemData: Record<string, AdditionalItemData>;
 }
 
-export interface ActorActionsListComponentRenderContext extends BaseActorSheetRenderContext {
+export interface ActorActionsListComponentRenderContext
+    extends BaseActorSheetRenderContext {
     actionsSearch?: {
         text: string;
         sort: SortMode;
