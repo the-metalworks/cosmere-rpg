@@ -220,8 +220,17 @@ export class BaseActorSheet<
 
     /* --- Actions --- */
 
-    public static async onToggleMode(this: BaseActorSheet, event: Event) {
-        if (!(event.target instanceof HTMLInputElement)) return;
+    public static async onToggleMode(
+        this: BaseActorSheet,
+        event: PointerEvent,
+    ) {
+        const view = (event.view ?? window) as Window & typeof globalThis;
+
+        if (!(
+            event.target instanceof HTMLInputElement ||
+            event.target instanceof view.HTMLInputElement
+        ))
+            return;
 
         // Stop event propagation
         event.preventDefault();

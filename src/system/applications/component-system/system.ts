@@ -261,8 +261,15 @@ function onComponentAction(
     handler: ComponentActionHandler,
     event: MouseEvent,
 ) {
-    if (!(event instanceof PointerEvent)) return;
-    if (!(event.target instanceof HTMLElement)) return;
+    const view = (event.view ?? window) as Window & typeof globalThis;
+
+    if (!(event instanceof PointerEvent || event instanceof view.PointerEvent))
+        return;
+    if (!(
+        event.target instanceof HTMLElement ||
+        event.target instanceof view.HTMLElement
+    ))
+        return;
 
     let buttons = [0];
     if (typeof handler === 'object') {
@@ -528,8 +535,7 @@ export function applyComponentState(
 
     if (state.focus) {
         const el = instance.element.querySelector(state.focus) as
-            | HTMLElement
-            | undefined;
+            HTMLElement | undefined;
         el?.focus();
     }
 
