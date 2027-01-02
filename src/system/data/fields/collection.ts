@@ -293,6 +293,9 @@ export class CollectionField<
                 ? (_state.source as Record<string, unknown>)
                 : undefined;
         Array.from(Object.entries(value)).forEach(([key, v]) => {
+            if (v instanceof foundry.data.operators.ForcedDeletion) {
+                return;
+            }
             const cleaned = this.model.clean(v, options, {
                 ..._state,
                 source: source?.[key],
@@ -300,7 +303,7 @@ export class CollectionField<
 
             if (key.startsWith('-=')) {
                 (value as Record<string, TElementFieldAssignment | null>)[key] =
-                    null;
+                    new foundry.data.operators.ForcedDeletion() as unknown as TElementFieldAssignment;
             } else {
                 // Determine the key
                 const prevKey = key;
@@ -415,24 +418,19 @@ export class CollectionField<
 
         const schemaDiff: AnyMutableObject = (state.diff[key] = {});
         Object.entries(value).forEach(([k, v]) => {
-            let name = k;
-            const specialKey = foundry.utils.isDeletionKey(k);
-            if (specialKey) name = k.slice(2);
-
+            const name = k;
+            const specialKey =
+                v instanceof foundry.data.operators.ForcedDeletion ||
+                v instanceof foundry.data.operators.ForcedReplacement;
             if (specialKey) {
-                if (k.startsWith('-')) {
-                    if (v !== null)
-                        throw new Error(
-                            'Removing a key using the -= deletion syntax requires the value of that deletion key to be null, for example {-=key: null}',
-                        );
-                    if (name in current) {
-                        schemaDiff[k] = v;
-                        delete current[name];
-                    }
-                } else if (k.startsWith('=')) {
+                if (v instanceof foundry.data.operators.ForcedDeletion) {
+                    schemaDiff[k] = v;
+                    delete current[name];
+                } else {
                     schemaDiff[k] = current[name] =
-                        foundry.utils.applySpecialKeys(v);
+                        foundry.utils.applyDataOperators(v);
                 }
+
                 return;
             }
 

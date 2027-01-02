@@ -123,8 +123,8 @@ export class EditNodePrerequisiteDialog extends ComponentHandlebarsApplicationMi
                 ...removedItems.reduce(
                     (acc, id) => ({
                         ...acc,
-                        [`system.nodes.${this.node.id}.prerequisites.${this.data.id}.${itemListName}.-=${id}`]:
-                            null,
+                        [`system.nodes.${this.node.id}.prerequisites.${this.data.id}.${itemListName}.${id}`]:
+                            new foundry.data.operators.ForcedDeletion(),
                     }),
                     {},
                 ),

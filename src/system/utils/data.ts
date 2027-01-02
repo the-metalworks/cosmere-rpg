@@ -81,8 +81,8 @@ export function getObjectChanges(original: object, updated: object): AnyObject {
                 });
 
             return removalDepth === -1
-                ? `-=${keyParts[0]}`
-                : `${keyParts.slice(0, -removalDepth).join('.')}.-=${keyParts.at(-removalDepth)}`;
+                ? `${keyParts[0]}`
+                : `${keyParts.slice(0, -removalDepth).join('.')}.${keyParts.at(-removalDepth)}`;
         })
         .filter((v, i, self) => self.indexOf(v) === i);
 
@@ -96,7 +96,7 @@ export function getObjectChanges(original: object, updated: object): AnyObject {
 
     // Add removed keys
     removedKeys.forEach((key) => {
-        changes[key] = null;
+        changes[key] = new foundry.data.operators.ForcedDeletion();
     });
 
     return foundry.utils.expandObject(changes) as AnyObject;
@@ -205,15 +205,20 @@ export function addDocumentToCollection(
     );
 
     // Manually update collection with document.
-    const collection = compendium ?? getCollectionForDocumentType(documentType);
-    (collection as Collection<CosmereDocument>).set(id, documentToAdd);
+    if (compendium) {
+        (compendium as Collection<CosmereDocument>).set(id, documentToAdd);
 
-    // Stop tracking this id as invalid.
-    // This is mostly just to clean up the warning
-    // at the bottom of the sidebar.
-    (
-        collection as InvalidCollection<CosmereDocument>
-    ).invalidDocumentIds.delete(id);
+        // Stop tracking this id as invalid.
+        compendium.invalidDocumentIds.delete(id);
+    } else {
+        const collection = getCollectionForDocumentType(
+            documentType,
+        ) as InvalidCollection<CosmereDocument>;
+        collection.set(id, documentToAdd);
+
+        // Stop tracking this id as invalid.
+        collection.invalidDocumentIds.delete(id);
+    }
 }
 
 /**
