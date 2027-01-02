@@ -48,6 +48,7 @@ declare global {
         COSMERE: typeof COSMERE;
     }
 
+    /* eslint-disable-next-line no-var */
     var cosmereRPG: {
         api: typeof CosmereAPI;
         utils: typeof CosmereUtils;
@@ -66,6 +67,7 @@ Hooks.once('init', async () => {
 
     CONFIG.COSMERE = COSMERE;
 
+    CONFIG.ChatMessage.dataModels = dataModels.chatMessage.config;
     CONFIG.ChatMessage.documentClass = documents.CosmereChatMessage;
     CONFIG.ChatMessage.template = `systems/${SYSTEM_ID}/templates/${TEMPLATES.CHAT_CARD}`;
 

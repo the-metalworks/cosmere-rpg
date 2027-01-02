@@ -1,3 +1,4 @@
+import { ChatMessageType, DamageType, ItemType } from '@system/types/cosmere';
 import {
     AdvantageMode,
     CosmereDamageRoll,
@@ -9,91 +10,45 @@ import {
     CosmereSkillRoll,
     CosmereSkillRollOptions,
     DieModifier,
-} from '../dice';
-import { DamageType, ItemType, Resource } from '@system/types/cosmere';
-import { AnyObject } from '@system/types/utils';
+} from '@system/dice';
 
 // Documents
-import { CosmereActor } from './actor';
-import { InjuryItem } from './item';
+import { CosmereActor } from '../actor';
+import { InjuryItem } from '../item';
 
 // Utils
-import { getSystemSetting, KEYBINDINGS, SETTINGS } from '../settings';
+import { getSystemSetting, KEYBINDINGS, SETTINGS } from '@system/settings';
 import {
     areKeysPressed,
     determineConfigurationMode,
     getApplyTargets,
     TargetDescriptor,
-} from '../utils/generic';
-import { renderSystemTemplate, TEMPLATES } from '../utils/templates';
+} from '@system/utils/generic';
+import { renderSystemTemplate, TEMPLATES } from '@system/utils/templates';
 
 // Dialogs
 import { DamageModifierDialog } from '@system/applications/actor/dialogs/damage-card-modifier';
 
+// Base class
+import { BaseCosmereChatMessage } from './base';
+
 // Constants
 import { HOOKS } from '@system/constants/hooks';
 
-export class CosmereChatMessage<
-    out SubType extends ChatMessage.SubType = ChatMessage.SubType,
-> extends ChatMessage<SubType> {
+export class CosmereRollChatMessage extends BaseCosmereChatMessage<ChatMessageType.Roll> {
     private graze = false;
 
     /* --- Accessors --- */
 
-    public get description(): string | undefined {
-        return (this.system as AnyObject).description as string | undefined;
-    }
-
-    public get itemUuid(): string | undefined {
-        return (this.system as AnyObject).item as string | undefined;
-    }
-
-    public get isWhisper(): boolean {
-        return this.whisper.length > 0;
-    }
-
-    public get isGMWhisper(): boolean {
-        return (
-            this.isWhisper &&
-            this.whisper
-                .map((id) => game.users.get(id!))
-                .every((user) => user?.isGM)
-        );
-    }
-
-    public get isSelfWhisper(): boolean {
-        return (
-            this.isWhisper &&
-            this.isAuthor &&
-            this.whisper
-                .map((id) => game.users.get(id!))
-                .every((user) => user?.id === game.userId)
-        );
+    public get itemUuid() {
+        return this.system.item;
     }
 
     /* --- Rendering --- */
-    public override async renderHTML(
-        options?: ChatMessage.RenderHTMLOptions,
-    ): Promise<HTMLElement> {
-        const html = await super.renderHTML(options);
 
-        await this.enrich(html);
-
-        return html;
-    }
-
-    public async enrich(html: HTMLElement) {
-        if (!this.isContentVisible) return;
-
-        const description = (this.system as Record<string, unknown>)
-            .description;
-        if (description) {
-            $(html)
-                .find('.chat-card')
-                .prepend(description as string);
-        }
-
-        this.enrichMetadata(html);
+    public override async enrich(html: HTMLElement) {
+        // Base chat message enrich
+        await super.enrich(html);
 
         const sections = $(html).find('.chat-card-section');
 
@@ -102,52 +57,12 @@ export class CosmereChatMessage<
             this.enrichTest(section);
             this.enrichDamage(section);
             this.enrichInjury(section);
-            this.enrichDamageTaken(section);
         }
 
         await this.enrichTargets(html);
-
-        $(html)
-            .find('.enricher-link > a')
-            .on('click', (event) => event.stopPropagation());
-
-        $(html)
-            .find('.tooltip-part .dice-rolls .roll')
-            .on('click', (event) => this.onClickRerollDie(event));
-
-        $(html)
-            .find('.collapsible')
-            .on('click', (event) => this.onClickCollapsible(event));
     }
 
-    private enrichMetadata(html: HTMLElement) {
-        const metadata = $(html).find('.message-metadata');
-
-        const type =
-            this.isGMWhisper && this.blind
-                ? 'blind-gm'
-                : this.isSelfWhisper
-                  ? 'self'
-                  : this.isGMWhisper
-                    ? 'gm'
-                    : null;
-
-        if (!type) return;
-
-        const icon =
-            type === 'blind-gm'
-                ? 'fa-solid fa-eye-slash'
-                : type === 'gm'
-                  ? 'fa-solid fa-user-secret'
-                  : type === 'self'
-                    ? 'fa-solid fa-user'
-                    : '';
-        metadata.prepend(
-            `<span class="message-destination"><i class="${icon}"></i></span>`,
-        );
-    }
-
-    private enrichOverlay(html: HTMLElement) {
+    protected enrichOverlay(html: HTMLElement) {
         // Run hover end once to ensure all hover buttons are in the correct state.
         this.onOverlayHoverEnd(html);
 
@@ -194,56 +109,8 @@ export class CosmereChatMessage<
             });
     }
 
-    private enrichDamageTaken(html: HTMLElement) {
-        if (!$(html).hasClass('damage-taken')) return;
-
-        if (game.user.isGM || this.isAuthor) {
-            $(html)
-                .find('.icon.clickable')
-                .on('click', async (event) => {
-                    await this.onClickUndoDamage(event);
-                });
-        } else {
-            $(html).find('.icon.clickable').remove();
-        }
-
-        // const immunitiesTooltip = document.createElement('div');
-        // immunitiesTooltip.classList.add('immunity-tooltip');
-        // immunitiesTooltip.innerHTML = `
-        //     <span>${game.i18n?.localize('COSMERE.Actor.Statistics.Immunities')}</span>
-        //     ${immunityList
-        //         .map(
-        //             ([damageType, amount]) => `
-        //         <div class="immunity">
-        //             <i class="fas fa-shield"></i>
-        //             <span>${game.i18n.localize(CONFIG.COSMERE.damageTypes[damageType].label)} ${amount}</span>
-        //         </div>
-        //         `,
-        //         )
-        //         .join('')}`;
-        // $(html).find('.immunity-total').on('mouseover', (event) => {
-        //     game.tooltip?.activate(event.target, {
-        //         content: immunitiesTooltip,
-        //     });
-        // });
-    }
-
-    private enrichInjury(html: HTMLElement) {
-        if (!$(html).hasClass('injury')) return;
-
-        if (this.isOwner) {
-            $(html)
-                .find('.icon.clickable')
-                .on('click', (event) => {
-                    void this.onClickApplyInjury(event);
-                });
-        } else {
-            $(html).find('.icon.clickable').remove();
-        }
-    }
-
     protected async enrichTargets(html: HTMLElement) {
-        const targets = (this.system as Record<string, unknown>)
+        const targets = (this.system as unknown as Record<string, unknown>)
             .targets as TargetDescriptor[];
 
         if (!targets || targets.length === 0) return;
@@ -281,6 +148,7 @@ export class CosmereChatMessage<
 
         $(html).find('.chat-card').append(tray);
 
+        // Target click
         $(html)
             .find('li.target')
             .on('click', (event) => {
@@ -288,72 +156,30 @@ export class CosmereChatMessage<
             });
     }
 
-    /* --- Modifiers --- */
-    /**
-     * Listen for shift key being pressed to show the chat message "delete" icon, or released (or focus lost) to hide it.
-     */
-    public static activateListeners() {
-        window.addEventListener(
-            'keydown',
-            () => this.toggleModifiers({ releaseAll: false }),
-            { passive: true },
-        );
-        window.addEventListener(
-            'keyup',
-            () => this.toggleModifiers({ releaseAll: false }),
-            { passive: true },
-        );
-        window.addEventListener(
-            'blur',
-            () => this.toggleModifiers({ releaseAll: true }),
-            { passive: true },
-        );
+    protected enrichInjury(html: HTMLElement) {
+        if (!$(html).hasClass('injury')) return;
+
+        if (this.isOwner) {
+            $(html)
+                .find('.icon.clickable')
+                .on('click', (event) => {
+                    void this.onClickApplyInjury(event);
+                });
+        } else {
+            $(html).find('.icon.clickable').remove();
+        }
     }
 
-    /**
-     * Toggles attributes on the chatlog based on which modifier keys are being held.
-     * @param {object} [options]
-     * @param {boolean} [options.releaseAll=false]  Force all modifiers to be considered released.
-     */
-    private static toggleModifiers({
-        releaseAll = false,
-    }: {
-        releaseAll?: boolean;
-    }) {
-        const MODIFIER_KEYS = (
-            foundry.helpers?.interaction?.KeyboardManager ?? KeyboardManager
-        ).MODIFIER_KEYS;
-        document
-            .querySelectorAll('.chat-sidebar > ol, #chat .chat-scroll > ol')
-            .forEach((chatlog) => {
-                const chatlogHTML = chatlog as HTMLElement;
-                for (const key of Object.values(MODIFIER_KEYS)) {
-                    if (game.keyboard.isModifierActive(key) && !releaseAll)
-                        chatlogHTML.dataset[`modifier${key}`] = '';
-                    else delete chatlogHTML.dataset[`modifier${key}`];
-                }
-            });
+    protected override activateListeners(html: HTMLElement): void {
+        super.activateListeners(html);
+
+        // Die re-rolls
+        $(html)
+            .find('.tooltip-part .dice-rolls .roll')
+            .on('click', (event) => this.onClickRerollDie(event));
     }
 
     /* --- Handlers --- */
-    /**
-     * Handles collapsible sections expansion on click event.
-     * @param {JQuery.ClickEvent} event  The triggering event.
-     */
-    private onClickCollapsible(event: JQuery.ClickEvent) {
-        const directTarget = event.target as HTMLElement;
-
-        if (
-            directTarget.hasAttribute('data-link') ||
-            directTarget.classList.contains('inline-roll')
-        ) {
-            return;
-        }
-
-        event.stopPropagation();
-        const target = event.currentTarget as HTMLElement;
-        target?.classList.toggle('expanded');
-    }
 
     /**
      * Handles an individual die reroll button click event.
@@ -423,80 +249,45 @@ export class CosmereChatMessage<
     }
 
     /**
-     * Handles an injury application button click event.
-     * @param {JQuery.ClickEvent} event The originating event of the button click.
+     * Handles hover begin events on the given HTML element.
+     * @param {HTMLElement} html The element to handle hover begin events for.
+     * @private
      */
-    private async onClickApplyInjury(event: JQuery.ClickEvent) {
-        event.preventDefault();
-        event.stopPropagation();
+    private onOverlayHoverStart(html: HTMLElement) {
+        $(html).find('.overlay').show();
 
-        // Handle interaction hook
-        if (this.onInteraction(event) === false) return;
+        const roll = this.rolls.find(
+            (r) => (r as unknown as CosmereRoll).uuid === html.dataset.uuid,
+        );
 
-        const button = event.currentTarget as HTMLElement;
-        const action = button.dataset.action;
+        if (!roll) return;
 
-        if (action === 'apply') {
-            const section = button.closest('.chat-card-section.injury');
-            const uuid = (section as HTMLElement).dataset.uuid;
-            const roll = this.rolls.find(
-                (r) => (r as unknown as CosmereRoll).uuid === uuid,
-            );
-
-            if (!roll || !(roll instanceof CosmereInjuryRoll)) return;
-
-            /**
-             * Hook: preApplyInjury
-             *
-             * Passes the injury data
-             */
-            if (
-                Hooks.call(HOOKS.PRE_APPLY_INJURY, this, this.speakerActor, {
-                    type: (roll.data as CosmereInjuryRollData).type,
-                    duration: (roll.data as CosmereInjuryRollData).duration,
-                }) === false
-            )
-                return;
-
-            const injuryItem = (await Item.create(
-                {
-                    type: ItemType.Injury,
-                    name: game.i18n.localize(
-                        CONFIG.COSMERE.injury.types[
-                            (roll.data as CosmereInjuryRollData).type
-                        ].label,
-                    ),
-                    img: (roll.data as CosmereInjuryRollData).img,
-                    system: {
-                        type: (roll.data as CosmereInjuryRollData).type,
-                        description: {
-                            value: (roll.data as CosmereInjuryRollData).details,
-                        },
-                        duration: {
-                            remaining: Math.max(
-                                0,
-                                (roll.data as CosmereInjuryRollData).duration,
-                            ),
-                        },
-                    },
-                },
-                {
-                    parent: this.speakerActor,
-                },
-            )) as unknown as InjuryItem;
-
-            /**
-             * Hook: applyInjury
-             *
-             * Passes the created injury item
-             */
-            Hooks.callAll(
-                HOOKS.APPLY_INJURY,
-                this,
-                this.speakerActor,
-                injuryItem,
-            );
+        if (roll instanceof CosmereSkillRoll) {
+            $(html)
+                .find('.overlay-d20')
+                .toggle(
+                    this.isOwner &&
+                        !(roll.hasAdvantage || roll.hasDisadvantage),
+                );
         }
+
+        if (roll instanceof CosmereDamageRoll) {
+            $(html)
+                .find('.overlay-crit')
+                .toggle(
+                    this.isOwner &&
+                        !(roll.options as CosmereDamageRollOptions).critical,
+                );
+        }
+    }
+
+    /**
+     * Handles hover end events on the given HTML element.
+     * @param {HTMLElement} html The element to handle hover end events for.
+     * @private
+     */
+    private onOverlayHoverEnd(html: HTMLElement) {
+        $(html).find('.overlay').attr('style', 'display: none;');
     }
 
     /**
@@ -579,6 +370,83 @@ export class CosmereChatMessage<
     }
 
     /**
+     * Handles an injury application button click event.
+     * @param {JQuery.ClickEvent} event The originating event of the button click.
+     */
+    private async onClickApplyInjury(event: JQuery.ClickEvent) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        // Handle interaction hook
+        if (this.onInteraction(event) === false) return;
+
+        const button = event.currentTarget as HTMLElement;
+        const action = button.dataset.action;
+
+        if (action === 'apply') {
+            const section = button.closest('.chat-card-section.injury');
+            const uuid = (section as HTMLElement).dataset.uuid;
+            const roll = this.rolls.find(
+                (r) => (r as unknown as CosmereRoll).uuid === uuid,
+            );
+
+            if (!roll || !(roll instanceof CosmereInjuryRoll)) return;
+
+            /**
+             * Hook: preApplyInjury
+             *
+             * Passes the injury data
+             */
+            if (
+                Hooks.call(HOOKS.PRE_APPLY_INJURY, this, this.speakerActor, {
+                    type: (roll.data as CosmereInjuryRollData).type,
+                    duration: (roll.data as CosmereInjuryRollData).duration,
+                }) === false
+            )
+                return;
+
+            const injuryItem = (await Item.create(
+                {
+                    type: ItemType.Injury,
+                    name: game.i18n.localize(
+                        CONFIG.COSMERE.injury.types[
+                            (roll.data as CosmereInjuryRollData).type
+                        ].label,
+                    ),
+                    img: (roll.data as CosmereInjuryRollData).img,
+                    system: {
+                        type: (roll.data as CosmereInjuryRollData).type,
+                        description: {
+                            value: (roll.data as CosmereInjuryRollData).details,
+                        },
+                        duration: {
+                            remaining: Math.max(
+                                0,
+                                (roll.data as CosmereInjuryRollData).duration,
+                            ),
+                        },
+                    },
+                },
+                {
+                    parent: this.speakerActor,
+                },
+            )) as unknown as InjuryItem;
+
+            /**
+             * Hook: applyInjury
+             *
+             * Passes the created injury item
+             */
+            Hooks.callAll(
+                HOOKS.APPLY_INJURY,
+                this,
+                this.speakerActor,
+                injuryItem,
+            );
+        }
+    }
+
+    /**
      * Handles a d20 overlay button click event.
      * @param {JQuery.ClickEvent} event The originating event of the button click.
      */
@@ -656,48 +524,6 @@ export class CosmereChatMessage<
     }
 
     /**
-     * Handles hover begin events on the given HTML element.
-     * @param {HTMLElement} html The element to handle hover begin events for.
-     * @private
-     */
-    private onOverlayHoverStart(html: HTMLElement) {
-        $(html).find('.overlay').show();
-
-        const roll = this.rolls.find(
-            (r) => (r as unknown as CosmereRoll).uuid === html.dataset.uuid,
-        );
-
-        if (!roll) return;
-
-        if (roll instanceof CosmereSkillRoll) {
-            $(html)
-                .find('.overlay-d20')
-                .toggle(
-                    this.isOwner &&
-                        !(roll.hasAdvantage || roll.hasDisadvantage),
-                );
-        }
-
-        if (roll instanceof CosmereDamageRoll) {
-            $(html)
-                .find('.overlay-crit')
-                .toggle(
-                    this.isOwner &&
-                        !(roll.options as CosmereDamageRollOptions).critical,
-                );
-        }
-    }
-
-    /**
-     * Handles hover end events on the given HTML element.
-     * @param {HTMLElement} html The element to handle hover end events for.
-     * @private
-     */
-    private onOverlayHoverEnd(html: HTMLElement) {
-        $(html).find('.overlay').attr('style', 'display: none;');
-    }
-
-    /**
      * Handles a click event on the toggle between using graze damage and full damage.
      * @param {JQuery.ClickEvent} event The originating event of the button click.
      * @returns
@@ -728,43 +554,9 @@ export class CosmereChatMessage<
     }
 
     /**
-     * Handle clicking the "undo damage" button
-     * @param {JQuery.ClickEvent} event The triggering event.
-     * @returns
-     */
-    private async onClickUndoDamage(event: JQuery.ClickEvent) {
-        event.preventDefault();
-        event.stopPropagation();
-
-        // Handle interaction hook
-        if (this.onInteraction(event) === false) return;
-
-        const button = event.currentTarget as HTMLElement;
-        const targetUuid = button.dataset.targetuuid;
-        const preDmgHealth = parseInt(button.dataset.predmghealth!);
-        const damageTaken = parseInt(button.dataset.damagetaken!);
-
-        const actor = (await fromUuid(targetUuid)) as unknown as CosmereActor;
-
-        await actor.update({
-            system: {
-                resources: {
-                    hea: {
-                        value:
-                            actor.system.resources[Resource.Health].value +
-                            (preDmgHealth > damageTaken
-                                ? damageTaken
-                                : preDmgHealth),
-                    },
-                },
-            },
-        });
-    }
-
-    /**
      * Handle target selection and panning.
      * @param {JQuery.ClickEvent} event The triggering event.
-     * @returns {Promise} A promise that resolves once the canvas pan has completed.
+     * @returns A promise that resolves once the canvas pan has completed.
      * @protected
      */
     private async onClickTarget(event: JQuery.ClickEvent) {
@@ -784,19 +576,5 @@ export class CosmereChatMessage<
             token.control({ releaseOthers });
             return game.canvas.animatePan(token.center);
         }
-    }
-
-    /**
-     * Call interaction hook
-     * @param event
-     * @private
-     */
-    private onInteraction(event: JQuery.Event): boolean {
-        /**
-         * Hook: chatMessageInteract
-         *
-         * Pass message and triggering event
-         */
-        return Hooks.call(HOOKS.MESSAGE_INTERACTED, this, event);
     }
 }

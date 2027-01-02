@@ -13,11 +13,8 @@ import {
 } from '@league-of-foundry-developers/foundry-vtt-types/utils';
 
 // Documents
-import {
-    CosmereActor,
-    CosmereChatMessage,
-    CosmereItem,
-} from '@system/documents';
+import { CosmereActor, CosmereItem } from '@system/documents';
+import { CosmereRollChatMessage } from '@system/documents/chat-message';
 
 // Data
 import { ActionItemDataModel } from '@system/data/item';
@@ -383,7 +380,7 @@ export class CosmereRoll extends foundry.dice.Roll<CosmereRollData> {
             flavor: string;
             template: string;
             isPrivate: boolean;
-            message: CosmereChatMessage;
+            message: CosmereRollChatMessage;
         }>,
     ): Promise<string> {
         if (this.parent !== undefined) {

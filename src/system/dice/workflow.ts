@@ -1,3 +1,4 @@
+import { ChatMessageType } from '@system/types/cosmere';
 import { RollConfigurationDialog } from '../applications/dialogs/roll-configuration';
 import { CosmereRoll, CosmereRollOptions } from './rolls/cosmere-roll';
 
@@ -65,6 +66,7 @@ async function evaluateRolls(
 
 async function outputRolls(rolls: CosmereRoll[], options: OutputRollOptions) {
     const messageData = {
+        type: ChatMessageType.Roll,
         author: game.user.id,
         speaker: options.speaker,
         rolls,

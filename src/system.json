@@ -43,6 +43,10 @@
             "power": {},
             "effects_container": {},
             "talent_tree": {}
+        },
+        "ChatMessage": {
+            "roll": {},
+            "damage_notification": {}
         }
     },
     "packs": [

@@ -335,6 +335,12 @@ export const enum ItemType {
     TalentTree = 'talent_tree',
 }
 
+export const enum ChatMessageType {
+    Base = 'base',
+    Roll = 'roll',
+    DamageNotification = 'damage_notification',
+}
+
 export const enum TurnSpeed {
     Fast = 'fast',
     Slow = 'slow',

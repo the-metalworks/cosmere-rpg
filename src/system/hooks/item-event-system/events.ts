@@ -159,7 +159,9 @@ const EVENTS: EventDefinition[] = [
     {
         type: 'apply-injury-actor',
         hook: HOOKS.APPLY_INJURY,
-        transform: (actor: CosmereActor) => ({ document: actor }),
+        transform: (_: ChatMessage, actor: CosmereActor) => ({
+            document: actor,
+        }),
     },
     {
         type: 'short-rest-actor',

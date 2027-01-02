@@ -12,6 +12,7 @@ import {
     ImmunityType,
     Size,
     AttributeGroup,
+    ChatMessageType,
 } from '@system/types/cosmere';
 import { TalentTree } from '@system/types/item';
 import {
@@ -895,6 +896,7 @@ export class CosmereActor<
             );
 
             const messageData: ChatMessage.CreateData = {
+                type: ChatMessageType.DamageNotification,
                 author: game.user.id,
                 speaker: ChatMessage.getSpeaker({
                     actor: this,

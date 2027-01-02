@@ -12,6 +12,7 @@ import {
     ItemResource,
     WeaponType,
     DamageType,
+    ChatMessageType,
 } from '@system/types/cosmere';
 import { CosmereHooks } from '@system/types/hooks';
 import { AnyObject, EmptyObject, DeepPartial } from '@system/types/utils';
@@ -170,8 +171,8 @@ class _Item<
 }
 
 export class CosmereItem<
-    T extends foundry.abstract.TypeDataModel.Any =
-        foundry.abstract.TypeDataModel.Any,
+    T extends
+        foundry.abstract.TypeDataModel.Any = foundry.abstract.TypeDataModel.Any,
 > extends _Item<T> {
     static metadata = Object.freeze(
         foundry.utils.mergeObject(
@@ -1146,6 +1147,7 @@ export class CosmereItem<
         options: CosmereItem.ToChatMessageOptions = {},
     ): Promise<ChatMessage> {
         const messageConfig = {
+            type: ChatMessageType.Roll,
             user: game.user.id,
             speaker:
                 options.speaker ??
@@ -1605,10 +1607,8 @@ export class CosmereItem<
 }
 
 export namespace CosmereItem {
-    export interface ToChatMessageOptions extends Pick<
-        CosmereRollOptions,
-        'speaker' | 'actor' | 'rollMode'
-    > {
+    export interface ToChatMessageOptions
+        extends Pick<CosmereRollOptions, 'speaker' | 'actor' | 'rollMode'> {
         /**
          * Whether to publish the chat message immediately
          * or return an emphemeral document.
